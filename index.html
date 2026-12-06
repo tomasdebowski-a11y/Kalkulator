@@ -453,6 +453,27 @@ body.watch #wMeal{margin:0 0 12px}
 .bkcode{font:700 19px/1.3 ui-monospace,Menlo,monospace;letter-spacing:0;white-space:nowrap;text-align:center;padding:14px 8px;margin:10px 0;border-radius:12px;background:var(--bg);border:1px dashed var(--bd);user-select:all;-webkit-user-select:all;word-break:break-all}
 .rban{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));font-size:14px}
 .rban span{flex:1}.rban button{width:auto;margin:0;min-height:40px;padding:0 14px;border-radius:999px;background:var(--ac);color:#fff;border:0;font-weight:700;font-size:14px}
+.modal.hpw{align-items:center}
+.modal.hpw .box{border-top:6px solid var(--er);max-height:calc(100vh - 24px);overflow:auto}
+.hph{font-size:20px;font-weight:800;color:var(--er);margin-bottom:4px}
+.hph b{font-size:28px}
+.hpp{margin:0 0 12px;font-size:15px;color:var(--tx)}
+.hpa{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 10px;padding:14px 16px;border-radius:16px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:18px;font-weight:700;text-align:left}
+.hpa small{font-size:13px;font-weight:500;color:var(--mu)}
+.hpa.pri{background:color-mix(in srgb,var(--ac) 14%,var(--card));border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+.hpg{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.hpg button{flex:1;margin:0;min-height:48px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:17px;font-weight:700}
+.hpg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.hpl{font-size:14px;font-weight:600;color:var(--mu);margin:4px 0 0}
+.hpin{width:100%;font-size:26px;font-weight:700;text-align:center;min-height:58px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:6px 0 4px}
+.hpres{margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:14px;color:var(--mu);line-height:1.45}
+.hpres .d{font-size:30px;font-weight:800;color:var(--ac)}
+.hpw .warn{color:var(--wa);font-weight:600;font-size:14px;margin:0 0 10px}
+.hpgo{width:100%;margin:0;min-height:58px;border-radius:16px;font-size:18px;font-weight:800;background:var(--ac);color:#fff;border:0}
+.hpgo:disabled{opacity:.45}
+.hpx{display:block;width:100%;margin:8px 0 0;background:none;border:0;color:var(--mu);font-size:15px;min-height:44px}
+.hpck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--tx);margin:0 0 12px}
+.hpck input{width:22px;height:22px;min-height:0}
 </style>
 </head>
 <body>
@@ -514,7 +535,7 @@ body.watch #wMeal{margin:0 0 12px}
   <div class="lg"><span><i style="background:var(--bol)"></i>Jednotlivé bolusy</span><span style="color:var(--bol)">··· součet</span><span><i style="background:var(--bas);opacity:.5"></i>Bazál</span><span>−12 h až +12 h</span></div>
   <div id="bmsg"></div>
 </div>
-<p class="f" style="text-align:center">Verze 3.4 · Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
+<p class="f" style="text-align:center">Verze 3.5 · Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
 </section>
 
 <!-- ============ DENÍK ============ -->
@@ -1567,9 +1588,10 @@ function mealUi(el,M,own){
   if(!el)return;const now=Date.now();
   if(!M||now>M.end+10*6e4){el.hidden=true;el.innerHTML='';return false}
   el.hidden=false;const left=M.end-now,ok=left<=0;el.classList.toggle('ok',ok);
-  if(ok){el.innerHTML='<span class="mi">🍽</span><span class="mt"><b>Můžeš jíst</b><small>'+'předstih uplynul v '+hhmm(M.end)+' · bolus v '+hhmm(M.t)+'</small></span>'+(own?'<button type="button" data-m="x" aria-label="Zavřít">✕</button>':'')}
+  const HY=M.kind==='hypo';
+  if(ok){el.innerHTML='<span class="mi">'+(HY?'🩸':'🍽')+'</span><span class="mt"><b>'+(HY?'Změř glykémii':'Můžeš jíst')+'</b><small>'+(HY?'15 min od léčby hypo v '+hhmm(M.t):'předstih uplynul v '+hhmm(M.end)+' · bolus v '+hhmm(M.t))+'</small></span>'+(own?'<button type="button" data-m="x" aria-label="Zavřít">✕</button>':'')}
   else{const m=Math.floor(left/6e4),s=Math.floor(left%6e4/1e3);
-    el.innerHTML='<span class="mi">⏱</span><span class="mt">Jíst za <b>'+m+':'+String(s).padStart(2,'0')+'</b><small>'+(own?'od bolusu v '+hhmm(M.t)+' · jídlo v '+hhmm(M.end):'bolus v '+hhmm(M.t)+' · jídlo v '+hhmm(M.end))+'</small></span>'+(own?'<button type="button" data-m="-" aria-label="O minutu méně">−1</button><button type="button" data-m="+" aria-label="O minutu víc">+1</button><button type="button" data-m="x" aria-label="Zrušit">✕</button>':'')}
+    el.innerHTML='<span class="mi">⏱</span><span class="mt">'+(HY?'Kontrola za':'Jíst za')+' <b>'+m+':'+String(s).padStart(2,'0')+'</b><small>'+(HY?'léčba hypo v '+hhmm(M.t)+' · změřit v '+hhmm(M.end):own?'od bolusu v '+hhmm(M.t)+' · jídlo v '+hhmm(M.end):'bolus v '+hhmm(M.t)+' · jídlo v '+hhmm(M.end))+'</small></span>'+(own?'<button type="button" data-m="-" aria-label="O minutu méně">−1</button><button type="button" data-m="+" aria-label="O minutu víc">+1</button><button type="button" data-m="x" aria-label="Zrušit">✕</button>':'')}
   return true}
 function mealEl(){let el=$('mealBar');if(!el){el=document.createElement('div');el.id='mealBar';el.className='meal';el.hidden=true;
   el.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b||!MEAL)return;const k=b.dataset.m;
@@ -1648,6 +1670,52 @@ if(!WATCH&&!L.length&&!(S.bk&&S.bk.on)){const b=document.createElement('div');b.
   b.querySelector('button').onclick=()=>$('bkRestore').click();const sec=document.getElementById('tCalc'),h=sec.querySelector('.hdr');h.after(b)}
 bkUi();if(S.bk&&S.bk.on&&!WATCH&&(!S.bk.last||Date.now()-S.bk.last>864e5))bkSoon();
 {const _ss=setSums;window.setSums=setSums=function(){_ss();const c=[...document.querySelectorAll('#tSet .fold')].find(x=>x.dataset.ft==='Zpráva a záloha');const el=c&&c.querySelector(':scope>.fh .fs');if(el)el.textContent=S.bk&&S.bk.on?(S.bk.err?'⚠️ záloha nejde':S.bk.last?'☁️ '+bkWhen(S.bk.last)+' ✓':'☁️ zapnuto'):'PDF · záloha · obnova'}}
+
+/* ===== 3.5 vyskakovací okno při hypu ===== */
+let hpShown=null,hpT=null;
+function hypoStartCheck(e){if(!e)return;audioUnlock();MEAL={id:e.id,t:e.t,end:e.t+15*6e4,beeped:false,kind:'hypo'};mealSave();wakeOn();mealTick()}
+function hypoModal(bg){
+  const m=modal('<div class="hph">⚠️ Nízká glykémie <b>'+fmt(bg,1)+'</b></div><div id="hpBody"></div>');m.classList.add('hpw');
+  m.onclick=null;m.addEventListener('click',e=>{if(e.target===m)e.stopImmediatePropagation()},true); // nezavírat klepnutím vedle
+  const B=m.querySelector('#hpBody');let g=S.hypoG||15;
+  const gramChips=(cb)=>'<div class="hpg">'+[10,15,20].map(x=>'<button type="button" data-g="'+x+'" class="'+(x===g?'on':'')+'">'+x+' g</button>').join('')+'</div>';
+  const bindChips=(cb)=>B.querySelectorAll('.hpg button').forEach(b=>b.onclick=()=>{g=+b.dataset.g;B.querySelectorAll('.hpg button').forEach(x=>x.classList.toggle('on',x===b));cb&&cb()});
+  function start(){
+    B.innerHTML='<p class="hpp">Nejdřív vyřeš hypo. Co teď děláš?</p>'+
+      '<button type="button" class="hpa pri" id="hpOnly">🍬 Jen řeším hypo<small>sním rychlé cukry, bez inzulínu</small></button>'+
+      '<button type="button" class="hpa" id="hpMeal">🍽 Jím a zároveň řeším hypo<small>celé jídlo, inzulín jen na část navíc</small></button>'+
+      '<button type="button" class="hpx" id="hpLater">Teď ne</button>';
+    B.querySelector('#hpOnly').onclick=only;B.querySelector('#hpMeal').onclick=meal;B.querySelector('#hpLater').onclick=closeModal}
+  function only(){
+    B.innerHTML='<p class="hpp">Sněz rychlé cukry (džus, hroznový cukr, sladký nápoj). Kolik?</p>'+gramChips()+
+      '<label class="hpck"><input type="checkbox" id="hpRem" checked> ⏱ Připomenout kontrolu glykémie za 15 min</label>'+
+      '<button type="button" class="hpgo" id="hpGo">Zapsat léčbu hypo</button><button type="button" class="hpx" id="hpBack">‹ Zpět</button>';
+    bindChips();B.querySelector('#hpBack').onclick=start;
+    B.querySelector('#hpGo').onclick=()=>{const rem=B.querySelector('#hpRem').checked;closeModal();logHypo(bg,g);
+      if(rem){const e=L.filter(d=>d.type==='hypo').sort((a,b)=>b.t-a.t)[0];hypoStartCheck(e)}}}
+  function meal(){
+    const cb0=num('cb');
+    B.innerHTML='<div class="hpl">Kolik sacharidů má celé jídlo?</div><input class="hpin" id="hpCb" type="number" inputmode="decimal" step="any" placeholder="g" value="'+(cb0||'')+'">'+
+      '<div class="hpl">Z toho na hypo (bez inzulínu):</div>'+gramChips()+
+      '<div class="hpres" id="hpRes"></div><div class="warn">💉 Píchni až během jídla nebo po jídle. Za 15 min zkontroluj glykémii.</div>'+
+      '<button type="button" class="hpgo" id="hpGo" disabled>Zapsat</button><button type="button" class="hpx" id="hpBack">‹ Zpět</button>';
+    const inp=B.querySelector('#hpCb'),res=B.querySelector('#hpRes'),go=B.querySelector('#hpGo');
+    function upd(){const cb=parseFloat(String(inp.value).replace(',','.'));
+      if(!(cb>0)){$('cb').value='';hypoM=false;calc();res.innerHTML='Zadej sacharidy celého jídla.';go.disabled=true;go.textContent='Zapsat';return}
+      $('cb').value=String(cb);hypoM=true;hmG=Math.min(g,cb);adj=null;calc();
+      const u=shownDose(),rest=Math.max(0,cb-hmG);
+      const rows=[...document.querySelectorAll('#bk>div')].map(d=>d.innerText.replace(/\s+/g,' ').trim()).filter(t=>!/^Před zaokr/.test(t));
+      res.innerHTML='Doporučený bolus: <span class="d">'+fmt(u)+' j.</span><br>'+fmt(hmG,0)+' g na hypo bez inzulínu, inzulín na '+fmt(rest,0)+' g<br><small>'+rows.map(esc).join(' · ')+'</small>';
+      go.disabled=false;go.textContent=u>0?'💉 Zapsat bolus '+fmt(u)+' j.':'Zapsat léčbu hypo (bolus není potřeba)'}
+    inp.addEventListener('input',upd);bindChips(upd);B.querySelector('#hpBack').onclick=()=>{hypoM=false;calc();start()};
+    go.onclick=()=>{const u=shownDose();closeModal();if(u>0){$('logBol').click()}else{logHypo(bg,hmG||g)}hypoStartCheck(L.filter(d=>d.type==='hypo').sort((a,b)=>b.t-a.t)[0])};
+    upd();if(!cb0)setTimeout(()=>inp.focus(),50)}
+  if(num('cb')>0)meal();else start()}
+function hypoCheck(){if(WATCH)return;const bg=num('bg');if(bg===null){hpShown=null;return}if(!(bg<S.low))return;
+  const key=bg+'|'+L.length;if(hpShown===key||document.querySelector('.modal'))return;hpShown=key;hypoModal(bg)}
+$('bg').addEventListener('input',()=>{clearTimeout(hpT);if($('bg').value==='')hpShown=null;hpT=setTimeout(hypoCheck,1500)});
+$('bg').addEventListener('blur',()=>{clearTimeout(hpT);hypoCheck()});
+$('bg').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(hpT);hypoCheck()}});
 </script>
 </body>
 </html>
