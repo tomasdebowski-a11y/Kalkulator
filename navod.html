@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Tomáš Debowski">
+<title>Návod – Bolusový kalkulátor</title>
+<style>
+:root{--ac:#0f766e;--ac2:#14b8a6;--tint:#e9f6f3;--tx:#1d2b2a;--mu:#5d6b6a;--bd:#d9e5e2;--bg:#f6faf9;--red:#c0263a;--redt:#fdecee;--ora:#c2620a;--orat:#fff3e6;--blu:#4f6fd1;--blut:#eef1fd;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#e7efed;--mu:#a3b2af;--bd:#2c3b39;--bg:#121a19;--card:#1a2423;--tint:#16302c;--redt:#3a1a1f;--orat:#3a2a17;--blut:#1d2440}}
+:root[data-theme="dark"]{--tx:#e7efed;--mu:#a3b2af;--bd:#2c3b39;--bg:#121a19;--card:#1a2423;--tint:#16302c;--redt:#3a1a1f;--orat:#3a2a17;--blut:#1d2440}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16.5px/1.55 Inter,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.top a{color:var(--ac);font-weight:700;text-decoration:none;font-size:16px;min-height:40px;display:inline-flex;align-items:center}
+.top .sp{flex:1}
+.top .pdf{padding:0 14px;border-radius:999px;background:var(--ac);color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+.cover{text-align:center;padding:36px 16px 28px;border-radius:24px;background:linear-gradient(135deg,#c9f0e6,#cfe6fb 60%,#e3dcfb);color:#16302c;margin-bottom:22px}
+.cover img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 26px rgba(0,0,0,.15)}
+.cover h1{font-size:34px;line-height:1.15;margin:18px 0 6px;letter-spacing:-.5px}
+.cover .sub{font-size:19px;font-weight:600;margin:0 0 14px}
+.cover .who{font-size:14px;opacity:.75}
+h2{font-size:24px;line-height:1.2;margin:34px 0 10px;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+h2 .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ac);color:#fff;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+h3{font-size:18px;margin:20px 0 6px}
+p{margin:0 0 10px}
+.lead{font-size:17.5px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:8px 0 14px}
+ol.steps>li{counter-increment:s;position:relative;padding:10px 12px 10px 52px;margin:0 0 8px;background:var(--card);border:1px solid var(--bd);border-radius:14px}
+ol.steps>li::before{content:counter(s);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ac);font-weight:800;display:flex;align-items:center;justify-content:center}
+ul{padding-left:20px;margin:6px 0 12px}
+li{margin:3px 0}
+.box{border-radius:16px;padding:12px 14px;margin:12px 0;border:1px solid var(--bd);background:var(--card)}
+.box b:first-child{display:block;margin-bottom:2px}
+.tip{background:var(--tint);border-color:color-mix(in srgb,var(--ac) 30%,var(--bd))}
+.warn{background:var(--redt);border-color:color-mix(in srgb,var(--red) 35%,var(--bd))}
+.warn b:first-child{color:var(--red)}
+.note{background:var(--orat);border-color:color-mix(in srgb,var(--ora) 35%,var(--bd))}
+.shots{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+figure{margin:0;flex:1 1 220px;max-width:300px;text-align:center}
+figure.w{max-width:360px}
+figure img{width:100%;height:auto;border-radius:16px;border:1px solid var(--bd);box-shadow:0 6px 18px rgba(0,0,0,.08);display:block}
+figcaption{font-size:13px;color:var(--mu);margin-top:6px}
+.k{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-weight:700;font-size:.92em;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.grid .box{margin:0}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+dl{margin:6px 0 12px}
+dt{font-weight:700;margin-top:10px}
+dd{margin:2px 0 0;color:var(--tx)}
+.faq dt{font-size:16.5px}
+.side{display:grid;grid-template-columns:1fr 240px;gap:18px;align-items:start;margin:8px 0}
+.side figure{max-width:none}
+@media (max-width:620px){.side{grid-template-columns:1fr}.side figure{max-width:300px;margin:0 auto}}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--bd);text-align:center;font-size:13px;color:var(--mu)}
+.sig{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:22px;color:var(--ac)}
+.toc{columns:2;column-gap:24px;padding:0;list-style:none;margin:8px 0 0}
+.toc li{break-inside:avoid;margin:0 0 6px}
+.toc a{color:var(--tx);text-decoration:none}
+.toc a span{display:inline-block;width:26px;color:var(--ac);font-weight:800}
+@media (max-width:520px){.toc{columns:1}}
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm}
+  :root{--bg:#fff;--card:#fff}
+  body{font-size:11.5pt;background:#fff;color:#1d2b2a}
+  .top{display:none}
+  main{max-width:none;padding:0}
+  .cover{padding:70px 20px 60px;margin-bottom:28px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cover h1{font-size:34pt}
+  h2{display:block;break-after:avoid;page-break-after:avoid;margin-top:22px;font-size:18pt}
+  h2 .n{display:inline-block;width:28px;height:28px;line-height:28px;font-size:13pt;text-align:center;vertical-align:2px;margin:0 8px 0 0}
+  h2{padding-top:2px}
+  h3{break-after:avoid;page-break-after:avoid}
+  h2 .n,ol.steps>li::before,.box,.cover,.k,.tip,.warn,.note{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pb{break-before:page}
+  ol.steps>li,.box,figure,dt,dd{break-inside:avoid}
+  figure{max-width:52mm;flex-basis:46mm}
+  .side{grid-template-columns:1fr 50mm;gap:7mm}
+  .side figure{max-width:50mm}
+  .shots figure img{max-height:105mm;width:auto;max-width:100%;margin:0 auto}
+  figure.w{max-width:72mm}
+  figure img{box-shadow:none}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="top"><a href="./">‹ Zpět do kalkulátoru</a><span class="sp"></span><a class="pdf" href="navod.pdf" download>PDF</a></div>
+<main>
+
+<section class="cover">
+  <img src="navod/ikona.png" alt="">
+  <h1>Bolusový kalkulátor</h1>
+  <p class="sub">Návod k použití – jednoduše a krok za krokem</p>
+  <p class="who">Verze 3.6 · prosinec 2026<br>Autor: Tomáš Debowski</p>
+</section>
+
+<p class="lead">Kalkulátor ti spočítá, <b>kolik inzulínu si píchnout k jídlu</b> nebo když máš vysokou glykémii. Hlídá i inzulín, který v těle ještě působí, pomůže ti při <b>hypu</b> a všechno si sám zapisuje do deníku.</p>
+
+<div class="box warn"><b>Nejdůležitější pravidlo</b>Kalkulátor je pomocník, ne lékař. Než si píchneš, <b>vždycky se na dávku podívej a zamysli se, jestli dává smysl</b>. Čísla v nastavení (poměr, citlivost, cíl) patří domluvit s diabetologem.</div>
+
+<h3>Obsah</h3>
+<ul class="toc">
+  <li><a href="#s1"><span>1</span>Kalkulátor na ploše telefonu</a></li>
+  <li><a href="#s2"><span>2</span>Hlavní obrazovka</a></li>
+  <li><a href="#s3"><span>3</span>Bolus k jídlu</a></li>
+  <li><a href="#s4"><span>4</span>Šipka, Sport a Nemoc</a></li>
+  <li><a href="#s5"><span>5</span>Nízká glykémie – hypo</a></li>
+  <li><a href="#s6"><span>6</span>Bazál (Toujeo)</a></li>
+  <li><a href="#s7"><span>7</span>Rychlý režim</a></li>
+  <li><a href="#s8"><span>8</span>Deník a graf</a></li>
+  <li><a href="#s9"><span>9</span>Statistiky a zpráva pro lékaře</a></li>
+  <li><a href="#s10"><span>10</span>Nastavení</a></li>
+  <li><a href="#s11"><span>11</span>Sdílení s rodinou</a></li>
+  <li><a href="#s12"><span>12</span>Záloha dat</a></li>
+  <li><a href="#s13"><span>13</span>Když něco nejde</a></li>
+</ul>
+
+<h2 id="s1" class="pb"><span class="n">1</span>Kalkulátor na ploše telefonu</h2>
+<p>Kalkulátor je webová aplikace. Aby fungoval jako normální aplikace s ikonou, přidej si ho na plochu:</p>
+<ol class="steps">
+  <li>Otevři v <b>Safari</b> adresu <b>tomasdebowski-a11y.github.io/Kalkulator</b>.</li>
+  <li>Dole klepni na <span class="k">Sdílet</span> (čtvereček se šipkou nahoru).</li>
+  <li>Vyber <span class="k">Přidat na plochu</span> a potvrď.</li>
+  <li>Od teď otevírej kalkulátor <b>jen ikonou z plochy</b>.</li>
+</ol>
+<div class="box tip"><b>Proč jen z plochy?</b>Aplikace na ploše má vlastní paměť. Co zapíšeš tam, v Safari neuvidíš, a naopak.</div>
+
+<h2 id="s2"><span class="n">2</span>Hlavní obrazovka</h2>
+<div class="side"><dl style="margin-top:0">
+  <dt>⭕ Kolečko – Aktivní bolus</dt><dd>Kolik inzulínu z posledních bolusů v těle <b>ještě působí</b> a za jak dlouho dozní. Kalkulátor ho od nové dávky sám odečte, abys nepíchla dvakrát.</dd>
+  <dt>🩸 Glykémie a 🍞 Sacharidy</dt><dd>Sem píšeš hodnotu z Dexcomu (mmol/l) a kolik gramů sacharidů budeš jíst.</dd>
+  <dt>🍽 Moje jídla</dt><dd>Tlačítka pod políčky (např. Rohlík · 28 g). Klepnutím se sacharidy přičtou.</dd>
+  <dt>💉 Doporučený bolus</dt><dd>Kolik jednotek Fiaspu si píchnout. Pod ním je velké tlačítko <span class="k">Zapsat bolus</span>.</dd>
+  <dt>⚡ Rychle a 👀 Sledovat</dt><dd>Nahoře vpravo: zjednodušený režim (kapitola 7) a sledování někoho z rodiny (kapitola 11).</dd>
+  <dt>Lišta dole</dt><dd><b>Kalkulátor · Deník · Statistiky · Nastavení</b>.</dd>
+</dl><figure><img src="navod/01-start.jpg" alt=""><figcaption>Karta Kalkulátor</figcaption></figure></div>
+
+<h2 id="s3"><span class="n">3</span>Bolus k jídlu</h2>
+<ol class="steps">
+  <li><b>Napiš glykémii</b> z Dexcomu, třeba <b>8,4</b>.</li>
+  <li><b>Napiš sacharidy</b> v gramech, nebo klepni na jídlo v <b>Mých jídlech</b>. Víc jídel se sčítá.</li>
+  <li><b>Podívej se na doporučený bolus.</b> Chceš jinou dávku? Klepni na <span class="k">−</span> / <span class="k">+</span>, nebo na číslo a napiš vlastní.</li>
+  <li><b>Píchni si</b> a klepni na <span class="k">Zapsat bolus</span>. Zápis se uloží do deníku.</li>
+</ol>
+<div class="shots">
+  <figure><img src="navod/02-zadani.jpg" alt=""><figcaption>Glykémie a sacharidy</figcaption></figure>
+  <figure><img src="navod/03-bolus.jpg" alt=""><figcaption>Dávka, zápis a rozpis výpočtu</figcaption></figure>
+</div>
+<div class="grid">
+  <div class="box tip"><b>Z čeho se dávka skládá?</b>Klepni na <span class="k">Rozpis výpočtu</span>: inzulín <b>na sacharidy</b> + <b>korekce</b> (vysoká glykémie přidá, nízká ubere) − <b>aktivní bolus</b>, který ještě působí.</div>
+  <div class="box tip"><b>Píchala jsi dřív?</b>Klepni na <span class="k">🕐 Teď</span> a nastav správný čas. <span class="k">📝 Poznámka</span> přidá ke dávce text, třeba „pizza“.</div>
+</div>
+<p><b>Jen vysoká glykémie bez jídla?</b> Napiš jen glykémii a sacharidy nech prázdné. Kalkulátor spočítá korekci.</p>
+
+<h2 id="s4"><span class="n">4</span>Šipka, Sport a Nemoc</h2>
+<div class="shots">
+  <figure class="w"><img src="navod/08-trend.jpg" alt=""><figcaption>Šipka trendu (nepovinná)</figcaption></figure>
+  <figure class="w"><img src="navod/09-sport.jpg" alt=""><figcaption>Sport a Nemoc</figcaption></figure>
+</div>
+<dl>
+  <dt>Šipka trendu – nepovinná</dt><dd>Podívej se na šipku v Dexcomu a klepni na stejnou. Šipka nahoru pár jednotek přidá, šipka dolů ubere. Do 4 hodin po bolusu k jídlu se šipka nepoužije.</dd>
+  <dt>🏃 Sport</dt><dd>Chystáš se sportovat nebo jsi sportovala? Dávka se sníží (výchozí o 25 %). Po zapsání bolusu se Sport sám vypne.</dd>
+  <dt>🤒 Nemoc</dt><dd>Když jsi nemocná, bývá potřeba víc inzulínu. Dávka se zvýší (výchozí o 10 %). Nemoc platí, dokud ji sama nevypneš.</dd>
+</dl>
+
+<h2 id="s5"><span class="n">5</span>Nízká glykémie – hypo</h2>
+<p>Když napíšeš glykémii <b>pod hranicí hypo</b> (obvykle 4 mmol/l), vyskočí červené okno. Kalkulátor tě provede, co dělat.</p>
+<div class="shots">
+  <figure><img src="navod/04-hypo.jpg" alt=""><figcaption>Co teď děláš?</figcaption></figure>
+  <figure><img src="navod/05-hypo-jen.jpg" alt=""><figcaption>Jen řeším hypo</figcaption></figure>
+  <figure><img src="navod/06-hypo-jidlo.jpg" alt=""><figcaption>Jím a zároveň řeším hypo</figcaption></figure>
+</div>
+<h3>🍬 Jen řeším hypo</h3>
+<ol class="steps">
+  <li>Vyber, kolik gramů rychlých cukrů sníš: <b>10 / 15 / 20 g</b> (džus, hroznový cukr, sladký nápoj).</li>
+  <li>Klepni na <span class="k">Zapsat léčbu hypo</span>.</li>
+  <li>Za 15 minut kalkulátor ukáže <b>„Změř glykémii“</b>. Když je pořád nízká, sněz dalších 15 g a za 15 minut změř znovu.</li>
+</ol>
+<h3>🍽 Jím a zároveň řeším hypo</h3>
+<ol class="steps">
+  <li>Napiš sacharidy <b>celého jídla</b>, třeba 60 g.</li>
+  <li>Vyber, kolik z toho <b>jde na hypo</b>, třeba 15 g. Na tyhle gramy se inzulín nepočítá.</li>
+  <li>Kalkulátor spočítá <b>menší bolus</b> jen na zbytek jídla.</li>
+  <li><b>Píchni si až během jídla nebo po jídle</b> a klepni na <span class="k">💉 Zapsat bolus</span>.</li>
+</ol>
+<div class="box warn"><b>Když je hypo silné</b>Točí se ti hlava, třeseš se a nejde ti mluvit nebo polykat? Nic nezapisuj, hned řekni dospělému, nebo volej <b>155</b>.</div>
+<p><span class="k">Teď ne</span> použij, jen když jsi glykémii napsala omylem.</p>
+
+<h2 id="s6"><span class="n">6</span>Bazál (Toujeo)</h2>
+<div class="side"><div><ol class="steps" style="margin-top:0">
+  <li>Píchni si Toujeo jako obvykle.</li>
+  <li>Klepni na modré tlačítko <span class="k">Zapsat bazál</span> a napiš počet jednotek.</li>
+  <li>Objeví se <b>zelená fajfka ✓</b>. Svítí 20 hodin.</li>
+</ol></div><figure><img src="navod/07-bazal.jpg" alt=""><figcaption>Zelená fajfka = dnešní bazál je zapsaný</figcaption></figure></div>
+<div class="box tip"><b>Jak poznáš, že je čas na bazál?</b>Když u tlačítka fajfka <b>chybí</b>, dnešní bazál ještě není zapsaný.</div>
+
+<h2 id="s7"><span class="n">7</span>Rychlý režim</h2>
+<div class="side"><div><p>Tlačítko <span class="k">⚡ Rychle</span> schová všechno navíc. Zůstane jen <b>glykémie, sacharidy, dávka a zápis</b>. Hodí se ve škole nebo venku. Zpátky se vrátíš stejným tlačítkem.</p>
+<div class="box note"><b>Odpočet do jídla – volitelné</b>V Nastavení → Výpočet si můžeš zapnout <b>Odpočet do jídla</b>. Po zapsání bolusu běží odpočet (třeba 8 minut) a pak to pípne „Můžeš jíst“. Pípne jen s otevřenou aplikací a ne v tichém režimu.</div></div><figure><img src="navod/10-rychle.jpg" alt=""><figcaption>Rychlý režim</figcaption></figure></div>
+
+<h2 id="s8"><span class="n">8</span>Deník a graf</h2>
+<div class="side"><ul style="margin-top:0">
+  <li><b>Graf dne</b>: zelené tečky = glykémie, oranžové sloupky = sacharidy, trojúhelníčky = bolus a bazál. Šipkami <span class="k">‹</span> <span class="k">›</span> přepínáš dny.</li>
+  <li>Pod grafem jsou <b>dny</b>. Klepnutím na den ho rozbalíš.</li>
+  <li><b>Smazat zápis</b>: klepni na <span class="k">×</span> vpravo u zápisu.</li>
+</ul><figure><img src="navod/11-denik.jpg" alt=""><figcaption>Graf dne a zápisy</figcaption></figure></div>
+
+<h2 id="s9"><span class="n">9</span>Statistiky a zpráva pro lékaře</h2>
+<div class="side"><ul style="margin-top:0">
+  <li>Nahoře vybereš období: <b>7 / 14 / 30 dní</b>.</li>
+  <li>Karty <b>Inzulin, Glykémie, Kontrola po jídle, Bazál</b>. Už ve sbalené kartě vidíš to hlavní, klepnutím ji rozbalíš.</li>
+  <li><span class="k">Zpráva do PDF</span> připraví přehled pro diabetologa, můžeš ho poslat nebo vytisknout.</li>
+</ul><figure><img src="navod/12-stat.jpg" alt=""><figcaption>Statistiky</figcaption></figure></div>
+
+<h2 id="s10"><span class="n">10</span>Nastavení</h2>
+<div class="shots">
+  <figure><img src="navod/13-nastaveni.jpg" alt=""><figcaption>Přehled nastavení</figcaption></figure>
+  <figure><img src="navod/14-vypocet.jpg" alt=""><figcaption>Výpočet</figcaption></figure>
+</div>
+<p>Každá karta ukazuje vpravo, jak je nastavená. Klepnutím ji rozbalíš.</p>
+<dl>
+  <dt>🎨 Barvy</dt><dd>Vzhled aplikace: Máta, Moře, Malba nebo vlastní motiv.</dd>
+  <dt>💉 Inzuliny</dt><dd>Jaký máš bolusový a bazální inzulín (Fiasp, Toujeo).</dd>
+  <dt>🧮 Výpočet</dt><dd><b>Poměr</b> = kolik gramů sacharidů pokryje 1 jednotka. <b>Citlivost</b> = o kolik mmol/l sníží glykémii 1 jednotka. <b>Cílová glykémie</b>, <b>hranice hypo</b>, <b>maximální bolus</b> a <b>časové bloky</b>, když máš ráno jiný poměr než večer.</dd>
+  <dt>🍽 Moje jídla</dt><dd>Přidej si jídla, která jíš často, a jejich sacharidy.</dd>
+</dl>
+<div class="box warn"><b>Čísla ve Výpočtu měň jen po domluvě s diabetologem</b>Na nich závisí každá dávka.</div>
+
+<h2 id="s11"><span class="n">11</span>Sdílení s rodinou</h2>
+<div class="side"><div><p>Když je sdílení zapnuté, rodiče ve svém kalkulátoru <b>vidí tvoje zápisy</b>: bolusy, bazál, sacharidy a glykémie, které zapíšeš. Hodnoty přímo z Dexcomu nevidí. Ty nemusíš dělat nic, jen normálně zapisuj.</p>
+<p>Kdo sleduje, klepne nahoře na <span class="k">👀</span> a uvidí tvůj aktivní bolus, graf a poslední zápisy.</p></div><figure><img src="navod/16-sdileni.jpg" alt=""><figcaption>Sdílení je zapnuté</figcaption></figure></div>
+
+<h2 id="s12"><span class="n">12</span>Záloha dat</h2>
+<div class="side"><div><ol class="steps" style="margin-top:0">
+  <li>Nastavení → <b>Zpráva a záloha</b> → zaškrtni <span class="k">☁️ Automatická záloha do cloudu</span>.</li>
+  <li>Ukáže se <b>kód obnovy</b>. Zkopíruj ho a ulož do <b>Hesel</b> nebo <b>Poznámek</b> v iPhonu.</li>
+  <li>Hotovo. Kalkulátor se od teď zálohuje sám po každém zápisu.</li>
+</ol>
+<div class="box tip"><b>Ztratila se data?</b>Třeba po výměně telefonu nebo smazání dat Safari. Otevři kalkulátor, klepni na <span class="k">Obnovit</span>, vlož kód obnovy a všechno se vrátí.</div></div><figure><img src="navod/15-zaloha.jpg" alt=""><figcaption>Automatická záloha</figcaption></figure></div>
+
+<h2 id="s13"><span class="n">13</span>Když něco nejde</h2>
+<dl class="faq">
+  <dt>Jak dostanu novou verzi?</dt><dd>Kalkulátor zavři a znovu otevři. Nová verze se nahraje sama, aplikace se jednou krátce obnoví. Číslo verze je úplně dole na kartě Kalkulátor.</dd>
+  <dt>Kalkulátor zamrzl nebo nereaguje.</dt><dd>Přejeď odspodu nahoru, v přepínači aplikací ho švihni nahoru a otevři znovu. Data zůstanou.</dd>
+  <dt>Dávka mi přijde divná.</dt><dd>Zkontroluj glykémii a sacharidy, podívej se do <b>Rozpisu výpočtu</b>. Když si nejsi jistá, zeptej se rodičů.</dd>
+  <dt>Zapsala jsem něco omylem.</dt><dd>V Deníku to smaž křížkem <span class="k">×</span> a zapiš znovu správně, případně s jiným časem přes <span class="k">🕐</span>.</dd>
+  <dt>Odpočet nepípá.</dt><dd>Vypni tichý režim, zesil hlasitost a v Nastavení → Výpočet klepni na <span class="k">🔔 Zkusit zvuk</span>.</dd>
+</dl>
+
+<div class="foot">
+  <div class="sig">Tomáš Debowski</div>
+  Bolusový kalkulátor · © 2026 Tomáš Debowski<br>
+  Pomůcka pro osobní použití. Nenahrazuje úsudek ani radu lékaře.
+</div>
+</main>
+</body>
+</html>
