@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Tomáš Debowski">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bolus">
 <meta name="mobile-web-app-capable" content="yes">
@@ -474,6 +475,17 @@ body.watch #wMeal{margin:0 0 12px}
 .hpx{display:block;width:100%;margin:8px 0 0;background:none;border:0;color:var(--mu);font-size:15px;min-height:44px}
 .hpck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--tx);margin:0 0 12px}
 .hpck input{width:22px;height:22px;min-height:0}
+.auth{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-size:13px;color:var(--mu)}
+.auth a{color:var(--ac);font-weight:700;text-decoration:none;padding:8px 4px}
+.auth span{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:17px;color:var(--ac)}
+.navc{display:flex;align-items:center;gap:12px}
+.navi{font-size:28px;line-height:1}
+.navt{flex:1;min-width:0;display:flex;flex-direction:column}
+.navt b{font-size:16px}.navt span{font-size:13px;color:var(--mu)}
+.navb{display:flex;gap:6px}
+.navb a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--bd);color:var(--ac);background:var(--card)}
+@media (max-width:379px){.navt span{display:none}}
+.setAuth{text-align:center;margin:6px 0 0;font-size:13px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -535,7 +547,8 @@ body.watch #wMeal{margin:0 0 12px}
   <div class="lg"><span><i style="background:var(--bol)"></i>Jednotlivé bolusy</span><span style="color:var(--bol)">··· součet</span><span><i style="background:var(--bas);opacity:.5"></i>Bazál</span><span>−12 h až +12 h</span></div>
   <div id="bmsg"></div>
 </div>
-<p class="f" style="text-align:center">Verze 3.5 · Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
+<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span></p>
+<p class="f" style="text-align:center">Verze 3.6 · Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
 </section>
 
 <!-- ============ DENÍK ============ -->
@@ -565,6 +578,11 @@ body.watch #wMeal{margin:0 0 12px}
 <!-- ============ NASTAVENÍ ============ -->
 <section class="tab" id="tSet">
 <div class="hdr"><h1>Nastavení</h1><div>Inzuliny, výpočet, záloha</div></div>
+<div class="c navc" id="navCard">
+  <div class="navi">📖</div>
+  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat, krok za krokem</span></div>
+  <div class="navb"><a class="o" href="navod.html">Otevřít</a><a class="o" href="navod.pdf" download>PDF</a></div>
+</div>
 <div class="c">
   <h2>Barvy</h2>
   <div class="thp" id="thp">
@@ -705,6 +723,7 @@ body.watch #wMeal{margin:0 0 12px}
   <div class="r"><button id="bak" class="o">Uložit zálohu</button><button id="rst" class="o">Obnovit ze zálohy</button></div>
   <input id="rstFile" type="file" accept=".json,application/json" style="display:none">
 </div>
+<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span></p>
 </section>
 
 <section id="tWatch">
@@ -1117,7 +1136,7 @@ function buildReport(){
   const nm={bolus:'Bolus',basal:'Bazál',bg:'Glykémie',hypo:'Léčba hypo'};
   h+='<h2>Záznamy deníku</h2><table><tr><th>Datum</th><th>Čas</th><th>Typ</th><th class="n">Glykémie</th><th class="n">Sacharidy</th><th class="n">Dávka</th><th class="n">Návrh</th><th>Poznámka</th></tr>';
   s.E.slice().sort((a,b)=>b.t-a.t).forEach(d=>{h+='<tr>'+td(dateCz(d.t))+td(hhmm(d.t))+td(nm[d.type])+td(d.bg!=null?fmt(d.bg,1):'',1)+td(d.carbs?fmt(d.carbs,0)+' g':'',1)+td(d.u?fmt(d.u)+' j.':'',1)+td(d.rec!=null?fmt(d.rec):'',1)+td(esc(d.note))+'</tr>'});
-  h+='</table><p class="sm" style="margin-top:4mm">Data zapsaná pacientem v osobním bolusovém kalkulátoru. Glykémie jsou jednotlivé zapsané hodnoty, ne nepřetržitý záznam ze senzoru.</p>';
+  h+='</table><p class="sm" style="margin-top:4mm">Data zapsaná pacientem v osobním bolusovém kalkulátoru (autor Tomáš Debowski). Glykémie jsou jednotlivé zapsané hodnoty, ne nepřetržitý záznam ze senzoru.</p>';
   $('rep').innerHTML=h;
 }
 
