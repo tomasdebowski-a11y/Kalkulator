@@ -516,6 +516,22 @@ body.watch #wMeal{margin:0 0 12px}
 .navb a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--bd);color:var(--ac);background:var(--card)}
 @media (max-width:379px){.navt span{display:none}}
 .setAuth{text-align:center;margin:6px 0 0;font-size:13px;color:var(--mu)}
+.en{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.en .x.ed{font-size:17px;color:var(--ac);margin-right:-14px}
+.modal .box{max-height:calc(100vh - 16px - env(safe-area-inset-top,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.edm h2{margin:0 0 4px;font-size:20px}
+.edm .f{margin:0 0 10px;text-align:left}
+.edm label{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:10px 0 4px}
+.edm input[type=number],.edm input[type=text]{width:100%;font-size:18px;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.edm input[type=datetime-local]{width:100%;font-size:17px;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);-webkit-appearance:none;appearance:none}
+.edm .qt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.edm .qt button{width:auto;flex:1 1 auto;margin:0;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px;font-weight:600}
+.edm .qt button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.edm .btns{display:flex;gap:8px;margin-top:16px}
+.edm .btns button{margin:0;min-height:52px;flex:1;border-radius:14px;font-size:16px;font-weight:700}
+.edm .btns .sv{flex:2;background:var(--ac);color:#fff;border:0}
+.edm .btns .cn{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.edm .er{color:var(--er);font-size:14px;font-weight:600;min-height:18px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -577,7 +593,7 @@ body.watch #wMeal{margin:0 0 12px}
   <div class="lg"><span><i style="background:var(--bol)"></i>Jednotlivé bolusy</span><span style="color:var(--bol)">··· součet</span><span><i style="background:var(--bas);opacity:.5"></i>Bazál</span><span>−12 h až +12 h</span></div>
   <div id="bmsg"></div>
 </div>
-<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.6.2</em></p>
+<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.7</em></p>
 <p class="f" style="text-align:center">Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
 </section>
 
@@ -610,7 +626,7 @@ body.watch #wMeal{margin:0 0 12px}
 <div class="hdr"><h1>Nastavení</h1><div>Inzuliny, výpočet, záloha</div></div>
 <div class="c navc" id="navCard">
   <div class="navi">📖</div>
-  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat · verze 3.6.2</span></div>
+  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat · verze 3.7</span></div>
   <div class="navb"><a class="o" href="navod.html">Otevřít</a><a class="o" href="navod.pdf" download>PDF</a></div>
 </div>
 <div class="c">
@@ -753,7 +769,7 @@ body.watch #wMeal{margin:0 0 12px}
   <div class="r"><button id="bak" class="o">Uložit zálohu</button><button id="rst" class="o">Obnovit ze zálohy</button></div>
   <input id="rstFile" type="file" accept=".json,application/json" style="display:none">
 </div>
-<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.6.2</em></p>
+<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.7</em></p>
 </section>
 
 <section id="tWatch">
@@ -998,6 +1014,7 @@ function logHypo(bg,g){const t=readTime('when');if(t===null)return;const e={id:u
 function logDose(type){
   let u;
   if(type==='bolus'){u=shownDose();if(!u||u<=0){alert('Není co zapsat. Zadej glykémii a sacharidy, nebo dávku nastav tlačítkem +.');return}}
+  else if(!logDose._ok){basalModal();return}
   else{const lb=ofType('basal').sort((a,b)=>b.t-a.t)[0];const r=prompt('Zapsat BAZÁL '+((BAS[S.basins]||{}).sn||'')+' (dlouhodobý inzulin)\n\nDávka v jednotkách:',lb?String(lb.u).replace('.',','):'');if(r===null)return;u=parseFloat(r.replace(',','.'));if(!(u>0)){alert('Neplatná dávka.');return}}
   const t=readTime('when');if(t===null)return;
   const e={id:uid(),t,type,u};const H2=type==='bolus'?lastHM:null;
@@ -1054,8 +1071,10 @@ function renderDiary(){
     dv.innerHTML='<div class="dh"><span>'+(today?'Dnes':yest?'Včera':DAYS[new Date(t).getDay()])+' <span style="font-weight:400;color:var(--mu);font-size:13px">'+new Date(t).getDate()+'. '+(new Date(t).getMonth()+1)+'.</span></span><small>bolus '+fmt(bo,1)+' j. · bazál '+fmt(ba,1)+' j.<br>sacharidy '+fmt(cb,0)+' g</small></div>';
     arr.forEach(d=>{const r=document.createElement('div');r.className='en';
       r.innerHTML='<span class="tm">'+hhmm(d.t)+'</span><span class="dot" style="background:'+COL[d.type]+'"></span><span class="dt">'+entryText(d)+(d.note?'<div class="nt">'+esc(d.note)+'</div>':'')+'</span>';
+      const ed=document.createElement('button');ed.className='x ed';ed.textContent='✎';ed.title='Upravit';ed.setAttribute('aria-label','Upravit záznam');
+      ed.onclick=ev=>{ev.stopPropagation();editEntry(d)};r.appendChild(ed);r.onclick=()=>editEntry(d);
       const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Smazat';
-      x.onclick=()=>{if(confirm('Smazat záznam '+hhmm(d.t)+'?')){L=L.filter(e=>e!==d);saveL();refresh()}};r.appendChild(x);dv.appendChild(r)});
+      x.onclick=ev=>{ev.stopPropagation();if(confirm('Smazat záznam '+hhmm(d.t)+'?')){L=L.filter(e=>e!==d);saveL();refresh()}};r.appendChild(x);dv.appendChild(r)});
     dv.lastChild.style.borderBottom='0';box.appendChild(dv);
     dv.querySelector('.dh').onclick=()=>{const o=!dv.classList.contains('open');dv.classList.toggle('open',o);o?dOpen.add(d0):dOpen.delete(d0);if(o)dGo(d0)};
   });
@@ -1765,6 +1784,55 @@ function hypoCheck(){if(WATCH)return;const bg=num('bg');if(bg===null){hpShown=nu
 $('bg').addEventListener('input',()=>{clearTimeout(hpT);if($('bg').value==='')hpShown=null;hpT=setTimeout(hypoCheck,1500)});
 $('bg').addEventListener('blur',()=>{clearTimeout(hpT);hypoCheck()});
 $('bg').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(hpT);hypoCheck()}});
+
+/* ===== 3.7 úprava záznamů a čas bazálu ===== */
+function toLocalInput(t){const d=new Date(t);d.setSeconds(0,0);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+function fromLocalInput(v){const t=new Date(v).getTime();return isNaN(t)?null:t}
+function numIn(v){if(v==null||String(v).trim()==='')return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?NaN:n}
+function timeErr(t){if(t===null)return'Zadej datum a čas.';if(t>Date.now()+5*6e4)return'Čas nemůže být v budoucnosti.';return''}
+const TYPE_N={bolus:'Bolus',basal:'Bazál',hypo:'Léčba hypo',bg:'Glykémie'};
+function editEntry(d){
+  const has=k=>({bolus:['u','carbs','bg'],basal:['u'],hypo:['carbs','bg'],bg:['bg']}[d.type]||[]).includes(k);
+  const m=modal('<div class="edm"><h2>✎ Upravit: '+(TYPE_N[d.type]||'záznam')+'</h2><p class="f">Oprav, co je potřeba, a ulož.</p>'+
+    '<label for="eT">Datum a čas</label><input id="eT" type="datetime-local" value="'+toLocalInput(d.t)+'">'+
+    (has('u')?'<label for="eU">Dávka (j.)</label><input id="eU" type="number" inputmode="decimal" step="any" value="'+(d.u??'')+'">':'')+
+    (has('carbs')?'<label for="eC">Sacharidy (g)</label><input id="eC" type="number" inputmode="decimal" step="any" value="'+(d.carbs??'')+'">':'')+
+    (has('bg')?'<label for="eG">Glykémie (mmol/l)</label><input id="eG" type="number" inputmode="decimal" step="any" value="'+(d.bg??'')+'">':'')+
+    '<label for="eN">Poznámka</label><input id="eN" type="text" value="'+esc(d.note||'')+'">'+
+    '<div class="er" id="eE"></div><div class="btns"><button type="button" class="cn" id="eX">Zrušit</button><button type="button" class="sv" id="eS">Uložit</button></div></div>');
+  const q=id=>m.querySelector('#'+id);
+  q('eX').onclick=closeModal;
+  q('eS').onclick=()=>{const t=fromLocalInput(q('eT').value);let er=timeErr(t);
+    const u=has('u')?numIn(q('eU').value):undefined,c=has('carbs')?numIn(q('eC').value):undefined,g=has('bg')?numIn(q('eG').value):undefined;
+    if(!er&&has('u')&&!(u>0))er='Zadej dávku větší než 0.';
+    if(!er&&u>0&&d.type==='bolus'&&u>S.max*2)er='Dávka je nezvykle vysoká, zkontroluj ji.';
+    if(!er&&Number.isNaN(c))er='Sacharidy nejsou číslo.';
+    if(!er&&(Number.isNaN(g)||(g!=null&&(g<1||g>35))))er='Glykémie musí být mezi 1 a 35.';
+    if(!er&&d.type==='bg'&&g==null)er='Zadej glykémii.';
+    if(er){q('eE').textContent=er;return}
+    if(Date.now()-t>7*864e5&&!confirm('Uložit záznam s datem '+dateCz(t)+' '+hhmm(t)+'?'))return;
+    d.t=t;if(has('u'))d.u=u;if(has('carbs')){if(c>0)d.carbs=c;else delete d.carbs}if(has('bg')){if(g!=null)d.bg=g;else delete d.bg}
+    const n=q('eN').value.trim();if(n)d.note=n;else delete d.note;d.ed=Date.now();
+    L.sort((a,b)=>a.t-b.t);saveL();closeModal();refresh()}}
+function basalModal(){
+  const lb=ofType('basal').sort((a,b)=>b.t-a.t)[0],now=Date.now();
+  const usual=lb?new Date(lb.t):null;
+  const at=(dayOff)=>{const x=new Date();x.setDate(x.getDate()+dayOff);x.setHours(usual.getHours(),usual.getMinutes(),0,0);return x.getTime()};
+  const opts=[['Teď',now]];if(usual){const td=at(0),yd=at(-1);if(td<=now+5*6e4)opts.push(['Dnes '+hhmm(td),td]);opts.push(['Včera '+hhmm(yd),yd])}
+  const t0=edited.when?(readTime('when')||now):now;
+  const m=modal('<div class="edm"><h2>💉 Zapsat bazál '+esc((BAS[S.basins]||{}).sn||'')+'</h2><p class="f">Dlouhodobý inzulín.</p>'+
+    '<label for="bU">Dávka (j.)</label><input id="bU" type="number" inputmode="decimal" step="any" value="'+(lb?lb.u:'')+'">'+
+    '<label for="bT">Kdy jsi píchl(a)?</label><div class="qt" id="bQ">'+opts.map(([n,t],i)=>'<button type="button" data-t="'+t+'">'+n+'</button>').join('')+'</div>'+
+    '<input id="bT" type="datetime-local" style="margin-top:8px" value="'+toLocalInput(t0)+'">'+
+    '<div class="er" id="bE"></div><div class="btns"><button type="button" class="cn" id="bX">Zrušit</button><button type="button" class="sv" id="bS">Zapsat bazál</button></div></div>');
+  const q=id=>m.querySelector('#'+id);const T=q('bT');
+  const mark=()=>{const v=fromLocalInput(T.value);m.querySelectorAll('#bQ button').forEach(b=>b.classList.toggle('on',v!==null&&Math.abs(+b.dataset.t-v)<6e4))};
+  m.querySelectorAll('#bQ button').forEach(b=>b.onclick=()=>{T.value=toLocalInput(+b.dataset.t);mark()});T.addEventListener('change',mark);T.addEventListener('input',mark);mark();
+  q('bX').onclick=closeModal;
+  q('bS').onclick=()=>{const u=numIn(q('bU').value),t=fromLocalInput(T.value);let er=timeErr(t);if(!er&&!(u>0))er='Zadej dávku větší než 0.';if(er){q('bE').textContent=er;return}
+    if(Date.now()-t>7*864e5&&!confirm('Zapsat bazál s datem '+dateCz(t)+' '+hhmm(t)+'?'))return;
+    const e={id:uid(),t,type:'basal',u};const n=$('note').value.trim();if(n)e.note=n;
+    L.push(e);L.sort((a,b)=>a.t-b.t);saveL();$('note').value='';resetTime('when');closeModal();refresh()}}
 </script>
 </body>
 </html>
