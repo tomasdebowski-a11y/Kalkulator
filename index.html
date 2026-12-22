@@ -605,7 +605,7 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
   <div class="lg"><span><i style="background:var(--bol)"></i>Jednotlivé bolusy</span><span style="color:var(--bol)">··· součet</span><span><i style="background:var(--bas);opacity:.5"></i>Bazál</span><span>−12 h až +12 h</span></div>
   <div id="bmsg"></div>
 </div>
-<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8.1</em></p>
+<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8.2</em></p>
 <p class="f" style="text-align:center">Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
 </section>
 
@@ -638,7 +638,7 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
 <div class="hdr"><h1>Nastavení</h1><div>Inzuliny, výpočet, záloha</div></div>
 <div class="c navc" id="navCard">
   <div class="navi">📖</div>
-  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat · verze 3.8.1</span></div>
+  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat · verze 3.8.2</span></div>
   <div class="navb"><a class="o" href="navod.html">Otevřít</a><a class="o" href="navod.pdf" download>PDF</a></div>
 </div>
 <div class="c">
@@ -781,7 +781,7 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
   <div class="r"><button id="bak" class="o">Uložit zálohu</button><button id="rst" class="o">Obnovit ze zálohy</button></div>
   <input id="rstFile" type="file" accept=".json,application/json" style="display:none">
 </div>
-<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8.1</em></p>
+<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8.2</em></p>
 </section>
 
 <section id="tWatch">
@@ -818,7 +818,20 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
 <div id="rep"></div>
 
 <script>
-const $=id=>document.getElementById(id);
+/* VYPOCET-ZACATEK (vkládá testy/vloz.js ze souboru vypocet.js, tady nic neupravuj) */
+/* =====================================================================
+   VÝPOČET BOLUSOVÉHO KALKULÁTORU
+   Jen čísla: žádné tlačítko, barva ani ukládání. Stejné zadání dá vždy stejný výsledek.
+
+   Tenhle soubor je zdroj. Po každé změně spusť:  node testy/vloz.js
+   Vloží ho do index.html, aby aplikace zůstala v jednom souboru a v telefonu
+   se nikdy nesmíchala stará a nová verze. Pak spusť testy (testy/CTIMNE.md).
+   ===================================================================== */
+const Vypocet=(()=>{
+const fmt=(x,d=2)=>x==null||isNaN(x)?'–':String(+(+x).toFixed(d)).replace('.',',');
+const H=ms=>ms/36e5;
+
+/* ---------- inzulíny a výchozí nastavení ---------- */
 const BOL={
   fiasp:{n:'Fiasp (inzulin aspart, rychlejší nástup)',sn:'Fiasp',tp:1.0,td:5,src:'Fiasp, SPC: maximální účinek 1–3 h po aplikaci, účinek trvá 3–5 h.'},
   novorapid:{n:'NovoRapid (inzulin aspart)',sn:'NovoRapid',tp:1.25,td:5,src:'NovoRapid, SPC: nástup 10–20 min, maximum 1–3 h, účinek 3–5 h.'},
@@ -833,6 +846,120 @@ const BAS={
   none:{n:'Nepoužívám / nezobrazovat',sn:'–',ramp:0.3,flat:0.6,td:1,src:''}
 };
 const DEF={icr:10,isf:2.5,target:6,dia:5,step:0.5,max:15,low:4,high:10,basInt:24,pre:8,hypoG:15,sportPct:25,sickPct:10,tr1:1.5,tr2:2.5,tr3:3.5,trAuto:true};
+
+/* ---------- kontrola překlepů: jediné místo s hranicemi (mmol/l a gramy) ---------- */
+/* výsledek kontroly: null = v pořádku, ['block', text] = nejde použít, ['ask', text] = zeptat se */
+const LIM={bg:{min:1,okMin:2.2,okMax:22.2,max:33.3},cb:{ok:120,max:250}};
+/* prázdné = null, neplatný zápis = NaN, čárka i tečka platí */
+function strictNum(v){const t=String(v==null?'':v).trim();if(t==='')return null;return/^\d+([.,]\d*)?$/.test(t)?parseFloat(t.replace(',','.')):NaN}
+function chkBg(v){if(v===null||v===undefined)return null;if(Number.isNaN(v))return['block','Glykémie není platné číslo. Napiš ji třeba jako 8,4.'];
+  const L0=LIM.bg;
+  if(v>L0.max)return['block','Glykémie '+fmt(v,1)+' není možná. Nechybí desetinná čárka?'+(v<100?' Nemyslel(a) jsi '+fmt(v/10,2)+'?':' Zadává se v mmol/l.')];
+  if(v<L0.min)return['block','Glykémie '+fmt(v,2)+' není možná. Zkontroluj číslo. Jestli ti není dobře, hned si vezmi rychlý cukr.'];
+  return v<L0.okMin||v>L0.okMax?['ask','Glykémie '+fmt(v,1)+' mmol/l']:null}
+function chkCb(v){if(v===null||v===undefined)return null;if(Number.isNaN(v))return['block','Sacharidy nejsou platné číslo. Napiš je třeba jako 60.'];
+  if(v>LIM.cb.max)return['block','Sacharidy '+fmt(v,0)+' g jsou příliš mnoho. Není tam číslice navíc?'];
+  return v>LIM.cb.ok?['ask','Sacharidy '+fmt(v,0)+' g']:null}
+/* bazál: porovnává se s vlastními posledními zápisy, žádné osobní dávky nejsou v kódu */
+const BASL={max:80,diff:.3,lo:4,hi:60};
+/* obvyklá dávka = prostřední z posledních 7 zapsaných */
+function obvyklyBazal(zapisy){const a=zapisy.filter(d=>d.type==='basal'&&d.u>0).sort((x,y)=>y.t-x.t).slice(0,7).map(d=>d.u).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null}
+function kontrolaBazalu(u,obvykle){if(u===null||Number.isNaN(u)||!(u>0))return['block','Zadej platnou dávku větší než 0.'];
+  if(u>BASL.max)return['block','Dávka bazálu '+fmt(u)+' j. je příliš vysoká. Není tam číslice navíc?'];
+  if(obvykle!=null)return Math.abs(u-obvykle)>obvykle*BASL.diff+1e-9?['ask','Bazál '+fmt(u)+' j., obvykle zapisuješ kolem '+fmt(obvykle)+' j.']:null;
+  return u<BASL.lo||u>BASL.hi?['ask','Bazál '+fmt(u)+' j.']:null}
+/* nastavení: [název, nejméně, běžně od, běžně do, nejvíc, hlídat i velkou změnu] */
+const SLIM={icr:['Poměr (g na 1 j.)',2,4,30,60,1],isf:['Citlivost',.3,.8,7,15,1],target:['Cílová glykémie',4,5,8,12,1],dia:['Doba účinku bolusu (h)',2,4,6,8],step:['Krok dávky (j.)',.05,.1,1,2],max:['Maximální bolus (j.)',1,3,25,50,1],
+  low:['Hranice hypo',3,3.5,4.5,5.5],high:['Horní hranice rozmezí',7,8,14,20],basInt:['Interval bazálu (h)',6,12,36,48],pre:['Předstih (min)',1,1,30,60],hypoG:['Gramy na hypo',3,8,25,40],sportPct:['Sport (%)',1,5,75,90],sickPct:['Nemoc (%)',1,5,30,50],tr1:['Šipka ↗ / ↘',.1,.1,4,6],tr2:['Šipka ↑ / ↓',.1,.1,4,6],tr3:['Šipka ⇈ / ⇊',.1,.1,5,6]};
+/* old = dosavadní hodnota */
+function kontrolaNastaveni(k,v,old){const [n,mi,a,b,mx,rel]=SLIM[k];
+  if(v===null||Number.isNaN(v))return['block',n+': zadej platné číslo.'];
+  if(v===old)return null;
+  if(v<mi||v>mx)return['block',n+': '+fmt(v)+' je mimo možné hodnoty ('+fmt(mi)+' až '+fmt(mx)+'). Zkontroluj desetinnou čárku.'];
+  return v<a||v>b||(rel&&old>0&&Math.abs(v-old)>old*.3+1e-9)?['ask',n+': '+(old!=null?fmt(old)+' → ':'')+fmt(v)]:null}
+
+/* ---------- působení inzulínu ---------- */
+const DT=0.05;
+function table(f,td){
+  const n=Math.ceil(td/DT),a=new Float64Array(n+1);let s=0;
+  for(let i=0;i<=n;i++)a[i]=Math.max(0,f(i*DT));
+  for(let i=1;i<=n;i++)s+=(a[i-1]+a[i])/2*DT;
+  const c=new Float64Array(n+1);let acc=0;
+  for(let i=0;i<=n;i++){a[i]/=s;if(i>0)acc+=(a[i-1]+a[i])/2*DT;c[i]=acc}
+  return{td,act:t=>t<0||t>=td?0:a[Math.round(t/DT)],cum:t=>t<=0?0:t>=td?1:c[Math.round(t/DT)]};
+}
+/* bolus: exponenciální model (stejný jako aplikace Loop); bazál: náběh, rovina, doznění */
+function bolusModel(S){const b=BOL[S.bins]||BOL.fiasp,td=S.dia,tp=Math.min(b.tp,td/2.2),tau=tp*(1-tp/td)/(1-2*tp/td);return table(t=>t*(1-t/td)*Math.exp(-t/tau),td)}
+function bazalModel(S){const b=BAS[S.basins]||BAS.toujeo;return table(t=>t<b.ramp?t/b.ramp:t<b.flat?1:(b.td-t)/(b.td-b.flat),b.td)}
+/* aktivní bolusový inzulín (IOB) v čase at */
+function aktivniBolus(zapisy,at,model){return zapisy.filter(d=>d.type==='bolus').reduce((s,d)=>s+(d.t<=at?d.u*(1-model.cum(H(at-d.t))):0),0)}
+
+/* ---------- časové bloky: m = začátek, e = konec v minutách od půlnoci ---------- */
+const inb=(b,m)=>b.m<b.e?(m>=b.m&&m<b.e):(m>=b.m||m<b.e);
+const blokV=(bloky,minuta)=>bloky.find(b=>inb(b,minuta))||null;
+
+/* ---------- šipka trendu ---------- */
+const TR=[[-3,'⇊'],[-2,'↓'],[-1,'↘'],[0,'→'],[1,'↗'],[2,'↑'],[3,'⇈']];
+/* Endocrine Society 2017 (Aleppo a kol.), dospělí: úprava v jednotkách podle citlivosti (CF v mg/dl → mmol/l) */
+function esTable(isf){const cf=isf*18.016;return cf<25?[2.5,3.5,4.5]:cf<50?[1.5,2.5,3.5]:cf<75?[1,1.5,2.5]:[0.5,1,1.5]}
+function sipkaJednotky(k,isf,S){return k===0?0:Math.sign(k)*(S.trAuto?esTable(isf):[S.tr1,S.tr2,S.tr3])[Math.abs(k)-1]}
+/* do 4 hodin po bolusu k jídlu se šipka nepoužívá */
+function nedavneJidlo(zapisy,now){return zapisy.some(d=>d.type==='bolus'&&d.carbs>0&&d.t<=now&&now-d.t<4*36e5)}
+
+/* ---------- dávka ----------
+   z = {bg, cb       glykémie a sacharidy; null = nevyplněno, NaN = neplatný zápis
+        iob          aktivní bolus v jednotkách
+        S, blok      nastavení a platný časový blok (nebo null)
+        sipka        -3 až 3, jidlo4h = bolus k jídlu za poslední 4 h
+        sport        true / false (nemoc je v S.sick)
+        hypo, hypoG  „Jím a řeším hypo“ a kolik gramů jde na hypo (null = podle nastavení)
+        potvrzeno    uživatel potvrdil neobvyklá čísla}
+   výsledek.stav: 'block' = nemožné číslo, 'ask' = nejdřív potvrdit (max = výpočet je nad maximem),
+                  'prazdne' = není co počítat, 'ok' = dávka je v poli davka */
+function davka(z){
+  const {bg:bg0,cb:cb0,iob:I,S,blok:B,sipka,sport}=z,V=B||S;
+  const bg=Number.isNaN(bg0)?null:bg0,cb=(Number.isNaN(cb0)?null:cb0)||0,cbEmpty=cb0===null||Number.isNaN(cb0);
+  const nizka=bg!==null&&bg<S.low,o={stav:'ok',proc:[],max:false,omezeno:false,davka:null,nizka,hypo:null,upravy:[],rozpis:[],upozorneni:[]};
+  const gc=[chkBg(bg0),chkCb(cb0)].filter(Boolean),gb=gc.filter(x=>x[0]==='block');
+  if(gb.length){o.stav='block';o.proc=gb.map(x=>x[1]);return o}
+  if(gc.length&&!z.potvrzeno){o.stav='ask';return o}
+  if(bg===null&&!cb){o.stav='prazdne';return o}
+  const tgt=(B&&B.tg>0)?B.tg:S.target,meal4=z.jidlo4h,tu=(sipka&&bg!==null&&!meal4)?sipkaJednotky(sipka,V.isf,S):0;
+  const hmOn=nizka&&cb>0&&!!z.hypo,hg=hmOn?Math.min(cb,z.hypoG!=null?z.hypoG:S.hypoG):0,mCarb=hmOn&&S.hypoMode!=='corr'?Math.max(0,cb-hg):cb;
+  const carb=mCarb/V.icr,corr=bg!==null?(hmOn&&S.hypoMode==='carbs'?0:(bg-tgt)/V.isf):0;
+  const base=carb+corr-I+(hmOn?Math.min(0,tu):tu),warn=o.upozorneni,mods=o.upravy;let raw=base;
+  if(hmOn){o.hypo={g:hg,bg};mods.push('hypo + jídlo: '+fmt(hg,0)+' g bez inzulínu')}
+  if(raw>0&&sport){raw*=1-S.sportPct/100;mods.push('sport −'+fmt(S.sportPct,0)+' %')}
+  if(raw>0&&S.sick&&!hmOn){raw*=1+S.sickPct/100;mods.push('nemoc +'+fmt(S.sickPct,0)+' %')}
+  if(tu)mods.unshift('trend '+TR[sipka+3][1]+' '+(tu>0?'+':'')+fmt(tu)+' j.');
+  if(sipka&&bg!==null&&meal4)warn.push(['w','Šipka se nepoužije: do 4 hodin po bolusu k jídlu se podle trendu dávka neupravuje.']);
+  if(sipka<=-2&&bg!==null&&bg>=S.low)warn.push(['w','Glykémie rychle klesá. Zvaž odložení bolusu a glykémii za chvíli zkontroluj.']);
+  if(nizka&&!hmOn){raw=0;warn.push(['e','Nízká glykémie: nejdřív řeš hypo, bolus se nedoporučuje.'])}
+  if(hmOn){warn.push(['e','Nízká glykémie: začni jídlem, prvních '+fmt(hg,0)+' g řeší hypo a inzulín se na ně nepočítá.']);warn.push(['w','Píchni až během jídla nebo po jídle (Fiasp lze až 20 min po začátku jídla). Za 15 min zkontroluj glykémii.'])}
+  if(bg===null)warn.push(['w','Chybí glykémie, počítá se jen na sacharidy.']);
+  raw=Math.max(0,raw);
+  let rec=Math.round(raw/S.step)*S.step;
+  if(rec>S.max){
+    if(!z.potvrzeno)return Object.assign(o,{stav:'ask',max:true,hypo:null,upravy:[],upozorneni:[]});
+    rec=S.max;o.omezeno=true}
+  if(cbEmpty&&bg!==null&&!nizka)warn.push(['f','Sacharidy nejsou zadané, počítá se jen korekce.']);
+  if(I>0&&carb+corr>0&&raw===0&&!nizka)warn.push(['w','Aktivní bolusový inzulin pokrývá potřebu.']);
+  o.davka=rec;
+  /* rozpis: [popis, jednotky, třída, poslední řádek] */
+  const R=o.rozpis;
+  R.push([hmOn&&mCarb!==cb?'Na sacharidy ('+fmt(mCarb,0)+' z '+fmt(cb,0)+' g)':'Na sacharidy',carb],['Korekce',corr],['Aktivní bolus (IOB)',-I]);
+  if(tu)R.push(['Trend '+TR[sipka+3][1],tu,'mod']);
+  if(sport&&base>0)R.push(['Sport −'+fmt(S.sportPct,0)+' %',-base*S.sportPct/100,'mod']);
+  if(S.sick&&base>0)R.push(['Nemoc +'+fmt(S.sickPct,0)+' %',raw-(sport?base*(1-S.sportPct/100):base),'mod']);
+  R.push(['Před zaokrouhlením',raw,'',1]);
+  return o}
+
+return{fmt,H,BOL,BAS,DEF,LIM,strictNum,chkBg,chkCb,obvyklyBazal,kontrolaBazalu,SLIM,kontrolaNastaveni,bolusModel,bazalModel,aktivniBolus,inb,blokV,TR,esTable,sipkaJednotky,nedavneJidlo,davka};
+})();
+if(typeof module!=='undefined')module.exports=Vypocet;
+/* VYPOCET-KONEC */
+const {fmt,H,BOL,BAS,DEF,LIM,strictNum,chkBg,chkCb,SLIM,inb,TR,esTable}=Vypocet;
+const $=id=>document.getElementById(id);
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 let WATCH=false;
 function save(k,v){if(WATCH)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -847,8 +974,7 @@ if(typeof S.useBlocks!=='boolean')S.useBlocks=false;
 if(!['both','carbs','corr'].includes(S.hypoMode))S.hypoMode='both';
 if(typeof S.preOn!=='boolean'){const rp=(load('bc_s',{})||{}).pre;S.preOn=rp>0;if(!(S.pre>0))S.pre=8}
 const hmm=(m,p)=>(p?String(Math.floor(m/60)).padStart(2,'0'):Math.floor(m/60))+':'+String(m%60).padStart(2,'0');
-const inb=(b,m)=>b.m<b.e?(m>=b.m&&m<b.e):(m>=b.m||m<b.e);
-const blockAt=m=>S.blocks.find(b=>inb(b,m))||null;
+const blockAt=m=>Vypocet.blokV(S.blocks,m);
 const segs=b=>b.m<b.e?[[b.m,b.e]]:[[b.m,1440],[0,b.e]];
 const ov=(a,b)=>segs(a).some(([s1,e1])=>segs(b).some(([s2,e2])=>s1<e2&&s2<e1));
 function curBlock(){if(!S.useBlocks)return null;const n=new Date();return blockAt(n.getHours()*60+n.getMinutes())}
@@ -865,36 +991,12 @@ const rows=new Map();
 }catch(e){}})();
 const saveL=()=>{save('bc_l',L);if(typeof shareSoon==='function')shareSoon();if(typeof awSoon==='function')awSoon()};
 const num=id=>{if(id==='bg'||id==='cb'){const x=strictNum($(id).value);return Number.isNaN(x)?null:x}const v=parseFloat(String($(id).value).replace(',','.'));return isNaN(v)?null:v};
-/* ---- 3.8 kontrola překlepů: jediné místo s hranicemi (mmol/l a gramy) ---- */
-const LIM={bg:{min:1,okMin:2.2,okMax:22.2,max:33.3},cb:{ok:120,max:250}};
-/* prázdné = null, neplatný zápis = NaN, čárka i tečka platí */
-function strictNum(v){const t=String(v==null?'':v).trim();if(t==='')return null;return/^\d+([.,]\d*)?$/.test(t)?parseFloat(t.replace(',','.')):NaN}
-function chkBg(v){if(v===null||v===undefined)return null;if(Number.isNaN(v))return['block','Glykémie není platné číslo. Napiš ji třeba jako 8,4.'];
-  const L0=LIM.bg;
-  if(v>L0.max)return['block','Glykémie '+fmt(v,1)+' není možná. Nechybí desetinná čárka?'+(v<100?' Nemyslel(a) jsi '+fmt(v/10,2)+'?':' Zadává se v mmol/l.')];
-  if(v<L0.min)return['block','Glykémie '+fmt(v,2)+' není možná. Zkontroluj číslo. Jestli ti není dobře, hned si vezmi rychlý cukr.'];
-  return v<L0.okMin||v>L0.okMax?['ask','Glykémie '+fmt(v,1)+' mmol/l']:null}
-function chkCb(v){if(v===null||v===undefined)return null;if(Number.isNaN(v))return['block','Sacharidy nejsou platné číslo. Napiš je třeba jako 60.'];
-  if(v>LIM.cb.max)return['block','Sacharidy '+fmt(v,0)+' g jsou příliš mnoho. Není tam číslice navíc?'];
-  return v>LIM.cb.ok?['ask','Sacharidy '+fmt(v,0)+' g']:null}
-/* bazál: porovnává se s vlastními posledními zápisy, žádné osobní dávky nejsou v kódu */
-const BASL={max:80,diff:.3,lo:4,hi:60};
-function basUsual(skip){const a=ofType('basal').filter(d=>d!==skip&&d.u>0).sort((x,y)=>y.t-x.t).slice(0,7).map(d=>d.u).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null}
-function chkBas(u,skip){if(u===null||Number.isNaN(u)||!(u>0))return['block','Zadej platnou dávku větší než 0.'];
-  if(u>BASL.max)return['block','Dávka bazálu '+fmt(u)+' j. je příliš vysoká. Není tam číslice navíc?'];
-  const o=basUsual(skip);
-  if(o!=null)return Math.abs(u-o)>o*BASL.diff+1e-9?['ask','Bazál '+fmt(u)+' j., obvykle zapisuješ kolem '+fmt(o)+' j.']:null;
-  return u<BASL.lo||u>BASL.hi?['ask','Bazál '+fmt(u)+' j.']:null}
-/* nastavení: [název, nejméně, běžně od, běžně do, nejvíc, hlídat i velkou změnu] */
-const SLIM={icr:['Poměr (g na 1 j.)',2,4,30,60,1],isf:['Citlivost',.3,.8,7,15,1],target:['Cílová glykémie',4,5,8,12,1],dia:['Doba účinku bolusu (h)',2,4,6,8],step:['Krok dávky (j.)',.05,.1,1,2],max:['Maximální bolus (j.)',1,3,25,50,1],
-  low:['Hranice hypo',3,3.5,4.5,5.5],high:['Horní hranice rozmezí',7,8,14,20],basInt:['Interval bazálu (h)',6,12,36,48],pre:['Předstih (min)',1,1,30,60],hypoG:['Gramy na hypo',3,8,25,40],sportPct:['Sport (%)',1,5,75,90],sickPct:['Nemoc (%)',1,5,30,50],tr1:['Šipka ↗ / ↘',.1,.1,4,6],tr2:['Šipka ↑ / ↓',.1,.1,4,6],tr3:['Šipka ⇈ / ⇊',.1,.1,5,6]};
+const chkBas=(u,skip)=>Vypocet.kontrolaBazalu(u,Vypocet.obvyklyBazal(skip?L.filter(d=>d!==skip):L));
 /* vrátí novou hodnotu, nebo null, když se nemá uložit */
-function setOk(k,raw,old){const [n,mi,a,b,mx,rel]=SLIM[k],v=strictNum(raw),keep=old!=null?'\n\nNic se nezměnilo, platí dál '+fmt(old)+'.':'';
-  if(v===null||Number.isNaN(v)){alert(n+': zadej platné číslo.'+keep);return null}
-  if(v===old)return v;
-  if(v<mi||v>mx){alert(n+': '+fmt(v)+' je mimo možné hodnoty ('+fmt(mi)+' až '+fmt(mx)+'). Zkontroluj desetinnou čárku.'+keep);return null}
-  if((v<a||v>b||(rel&&old>0&&Math.abs(v-old)>old*.3+1e-9))&&!confirm('Opravdu změnit?\n\n'+n+': '+(old!=null?fmt(old)+' → ':'')+fmt(v)))return null;
-  return v}
+function setOk(k,raw,old){const v=strictNum(raw),c=Vypocet.kontrolaNastaveni(k,v,old);
+  if(!c)return v;
+  if(c[0]==='block'){alert(c[1]+(old!=null?'\n\nNic se nezměnilo, platí dál '+fmt(old)+'.':''));return null}
+  return confirm('Opravdu změnit?\n\n'+c[1])?v:null}
 /* GUARD: null = v pořádku, {s:'block'|'ask'} = dávka se neukáže a nejde zapsat; GOK = hodnoty, které uživatel potvrdil */
 let GUARD=null,GOK=null,typeT=0,typeTm=null;
 const gKey=()=>$('bg').value.trim()+'|'+$('cb').value.trim();
@@ -907,9 +1009,7 @@ function guardShow(){
       '<button type="button" class="gy">Ano, čísla jsou správně</button><p class="gs">Když ne, oprav je nahoře. Dávka se ukáže až po potvrzení.</p>';
     d.querySelector('.gy').onclick=()=>{GOK=gKey();document.activeElement&&document.activeElement.blur();calc()}}
   $('guard').appendChild(d)}
-const fmt=(x,d=2)=>x==null||isNaN(x)?'–':String(+(+x).toFixed(d)).replace('.',',');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const H=ms=>ms/36e5;
 const hhmm=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const DAYS=['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -921,31 +1021,14 @@ const MEALS=['snídaně','oběd','večeře','noc'];
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 /* ---------- modely působení ---------- */
-const DT=0.05;
-function table(f,td){
-  const n=Math.ceil(td/DT),a=new Float64Array(n+1);let s=0;
-  for(let i=0;i<=n;i++)a[i]=Math.max(0,f(i*DT));
-  for(let i=1;i<=n;i++)s+=(a[i-1]+a[i])/2*DT;
-  const c=new Float64Array(n+1);let acc=0;
-  for(let i=0;i<=n;i++){a[i]/=s;if(i>0)acc+=(a[i-1]+a[i])/2*DT;c[i]=acc}
-  return{td,act:t=>t<0||t>=td?0:a[Math.round(t/DT)],cum:t=>t<=0?0:t>=td?1:c[Math.round(t/DT)]};
-}
-function bolModel(){const b=BOL[S.bins]||BOL.fiasp,td=S.dia,tp=Math.min(b.tp,td/2.2),tau=tp*(1-tp/td)/(1-2*tp/td);return table(t=>t*(1-t/td)*Math.exp(-t/tau),td)}
-function basModel(){const b=BAS[S.basins]||BAS.toujeo;return table(t=>t<b.ramp?t/b.ramp:t<b.flat?1:(b.td-t)/(b.td-b.flat),b.td)}
-let MB=bolModel(),MS=basModel();
-function rebuild(){MB=bolModel();MS=basModel()}
+let MB=Vypocet.bolusModel(S),MS=Vypocet.bazalModel(S);
+function rebuild(){MB=Vypocet.bolusModel(S);MS=Vypocet.bazalModel(S)}
 const ofType=ty=>L.filter(d=>d.type===ty);
-function bolusIOB(at){return ofType('bolus').reduce((s,d)=>s+(d.t<=at?d.u*(1-MB.cum(H(at-d.t))):0),0)}
+const bolusIOB=at=>Vypocet.aktivniBolus(L,at,MB);
 function actAt(at,ty){const M=ty==='bolus'?MB:MS;return ofType(ty).reduce((s,d)=>s+d.u*M.act(H(at-d.t)),0)}
 
 /* ---------- kalkulátor ---------- */
 let lastRec=null,adj=null,trend=0,sport=false;
-const TR=[[-3,'⇊'],[-2,'↓'],[-1,'↘'],[0,'→'],[1,'↗'],[2,'↑'],[3,'⇈']];
-/* Endocrine Society 2017 (Aleppo a kol.), dospělí: úprava v jednotkách podle citlivosti (CF v mg/dl → mmol/l) */
-function esTable(isf){const cf=isf*18.016;return cf<25?[2.5,3.5,4.5]:cf<50?[1.5,2.5,3.5]:cf<75?[1,1.5,2.5]:[0.5,1,1.5]}
-function trVals(isf){return S.trAuto?esTable(isf):[S.tr1,S.tr2,S.tr3]}
-function trUnits(k,isf){return k===0?0:Math.sign(k)*trVals(isf)[Math.abs(k)-1]}
-function recentMeal(){const now=Date.now();return ofType('bolus').some(d=>d.carbs>0&&d.t<=now&&now-d.t<4*36e5)}
 function trSync(){const v=esTable((curBlock()||S).isf);$('trAuto').checked=S.trAuto;['tr1','tr2','tr3'].forEach((k,i)=>{$(k).disabled=S.trAuto;if(S.trAuto)$(k).value=v[i]});
   $('trInfo').textContent=S.trAuto?'Pro tvou citlivost '+fmt((curBlock()||S).isf,1)+' mmol/l: ↗↘ ±'+fmt(v[0])+', ↑↓ ±'+fmt(v[1])+', ⇈⇊ ±'+fmt(v[2])+' j. Pro děti a dospívající platí mírnější schéma.':'Vlastní hodnoty. Doporučení Endocrine Society by pro tvou citlivost bylo ±'+v.map(x=>fmt(x)).join(' / ')+' j.'}
 let lastMods=[],hypoM=false,hmG=null,lastHM=null;
@@ -956,48 +1039,26 @@ function step(d){if(GUARD)return;const base=shownDose()||0;let v=Math.round((bas
 function calc(){
   const bg=num('bg'),cb=num('cb')||0,I=bolusIOB(Date.now());
   $('iob').textContent=fmt(I,1);iobVis(I);
-  const bk=$('bk'),msg=$('msg');bk.innerHTML='';msg.innerHTML='';lastRec=null;GUARD=null;$('guard').innerHTML='';const cbEmpty=num('cb')===null;
+  const bk=$('bk'),msg=$('msg');bk.innerHTML='';msg.innerHTML='';lastRec=null;GUARD=null;$('guard').innerHTML='';
   const B=curBlock(),V=B||S;
   rows.forEach((row,b)=>row.classList.toggle('on',b===B));
   $('blk').textContent=(B?'Blok '+hmm(B.m)+'–'+hmm(B.e):(S.useBlocks&&S.blocks.length?'Mimo bloky, základní hodnoty':'Celý den'))+' · poměr '+fmt(V.icr)+' g/j. · citlivost '+fmt(V.isf)+' · cíl '+fmt((B&&B.tg>0)?B.tg:S.target,1);
   $('qsick').innerHTML=S.sick?'🤒 Nemoc zapnutá: dávka +'+fmt(S.sickPct,0)+' % · <a href="#" id="qsickOff" style="color:inherit">vypnout</a>':'';if(S.sick)$('qsickOff').onclick=e=>{e.preventDefault();S.sick=false;save('bc_s',S);calc()};
   $('trend').hidden=bg===null;$('tSport').classList.toggle('on',sport);$('tSick').classList.toggle('on',!!S.sick);document.querySelectorAll('#trend button').forEach(b=>b.classList.toggle('on',+b.dataset.k===trend&&trend!==0));
   if(S.useBlocks&&document.querySelector('#bls .bad')){updDose();msg.innerHTML='<div class="e">Oprav neplatnou hodnotu v časových blocích v Nastavení.</div>';return}
-  const gc=[chkBg(strictNum($('bg').value)),chkCb(strictNum($('cb').value))].filter(Boolean),gb=gc.filter(x=>x[0]==='block');
-  if(gb.length)GUARD={s:'block',why:gb.map(x=>x[1])};
-  else if(gc.length&&GOK!==gKey())GUARD={s:'ask'};
-  if(GUARD){adj=null;lastMods=[];lastHM=null;updDose();
-    if(bg!==null&&bg>=LIM.bg.min&&bg<S.low){const h=document.createElement('div');h.className='e';h.textContent='Nízká glykémie: nejdřív řeš hypo, bolus se nedoporučuje.';msg.appendChild(h);if(!cb)hypoChips(bg,msg)}
+  const v=Vypocet.davka({bg:strictNum($('bg').value),cb:strictNum($('cb').value),iob:I,S,blok:B,sipka:trend,jidlo4h:Vypocet.nedavneJidlo(L,Date.now()),sport,hypo:hypoM,hypoG:hmG,potvrzeno:GOK===gKey()});
+  const lowBg=v.nizka;
+  if(v.stav==='block'||v.stav==='ask'){GUARD={s:v.stav,why:v.proc,max:v.max};adj=null;lastMods=[];lastHM=null;updDose();
+    if(v.max){if(!lowBg||!cb)hypoM=false}
+    else if(lowBg&&bg>=LIM.bg.min){const h=document.createElement('div');h.className='e';h.textContent='Nízká glykémie: nejdřív řeš hypo, bolus se nedoporučuje.';msg.appendChild(h);if(!cb)hypoChips(bg,msg)}
     guardShow();return}
-  if(bg===null&&!cb){updDose();return}
-  const tgt=(B&&B.tg>0)?B.tg:S.target,meal4=recentMeal(),tu=(trend&&bg!==null&&!meal4)?trUnits(trend,V.isf):0,bgc=bg;
-  const lowBg=bg!==null&&bg<S.low;if(!lowBg||!cb){hypoM=false}
-  const hmOn=lowBg&&cb>0&&hypoM,hg=hmOn?Math.min(cb,hmG!=null?hmG:S.hypoG):0,mCarb=hmOn&&S.hypoMode!=='corr'?Math.max(0,cb-hg):cb;
-  lastHM=hmOn?{g:hg,bg}:null;
-  const carb=mCarb/V.icr,corr=bgc!==null?(hmOn&&S.hypoMode==='carbs'?0:(bgc-tgt)/V.isf):0;
-  let base=carb+corr-I+(hmOn?Math.min(0,tu):tu),raw=base;const warn=[];lastMods=[];
-  if(hmOn)lastMods.push('hypo + jídlo: '+fmt(hg,0)+' g bez inzulínu');
-  if(raw>0&&sport){raw*=1-S.sportPct/100;lastMods.push('sport −'+fmt(S.sportPct,0)+' %')}
-  if(raw>0&&S.sick&&!hmOn){raw*=1+S.sickPct/100;lastMods.push('nemoc +'+fmt(S.sickPct,0)+' %')}
-  if(tu)lastMods.unshift('trend '+TR[trend+3][1]+' '+(tu>0?'+':'')+fmt(tu)+' j.');
-  if(trend&&bg!==null&&meal4)warn.push(['w','Šipka se nepoužije: do 4 hodin po bolusu k jídlu se podle trendu dávka neupravuje.']);
-  if(trend<=-2&&bg!==null&&bg>=S.low)warn.push(['w','Glykémie rychle klesá. Zvaž odložení bolusu a glykémii za chvíli zkontroluj.']);
-  if(lowBg&&!hmOn){raw=0;warn.push(['e','Nízká glykémie: nejdřív řeš hypo, bolus se nedoporučuje.'])}
-  if(hmOn){warn.push(['e','Nízká glykémie: začni jídlem, prvních '+fmt(hg,0)+' g řeší hypo a inzulín se na ně nepočítá.']);warn.push(['w','Píchni až během jídla nebo po jídle (Fiasp lze až 20 min po začátku jídla). Za 15 min zkontroluj glykémii.'])}
-  if(bg===null)warn.push(['w','Chybí glykémie, počítá se jen na sacharidy.']);
-  raw=Math.max(0,raw);
-  let rec=Math.round(raw/S.step)*S.step;
-  if(rec>S.max){if(GOK!==gKey()){GUARD={s:'ask',max:1};adj=null;lastMods=[];lastHM=null;updDose();guardShow();return}
-    rec=S.max;$('guard').innerHTML='<div class="gd"><b>Dávka je omezená na '+fmt(S.max)+' j.</b><p>Výpočet vyšel vyšší než tvoje maximum. Zkontroluj zadání.</p></div>'}
-  if(cbEmpty&&bg!==null&&!lowBg)warn.push(['f','Sacharidy nejsou zadané, počítá se jen korekce.']);
-  if(I>0&&carb+corr>0&&raw===0&&!(bg!==null&&bg<S.low))warn.push(['w','Aktivní bolusový inzulin pokrývá potřebu.']);
-  lastRec=rec;
-  const rowsB=[[hmOn&&mCarb!==cb?'Na sacharidy ('+fmt(mCarb,0)+' z '+fmt(cb,0)+' g)':'Na sacharidy',carb],['Korekce',corr],['Aktivní bolus (IOB)',-I]];if(tu)rowsB.push(['Trend '+TR[trend+3][1],tu,'mod']);
-  if(sport&&base>0)rowsB.push(['Sport −'+fmt(S.sportPct,0)+' %',-base*S.sportPct/100,'mod']);
-  if(S.sick&&base>0)rowsB.push(['Nemoc +'+fmt(S.sickPct,0)+' %',raw-(sport?base*(1-S.sportPct/100):base),'mod']);
-  rowsB.push(['Před zaokrouhlením',raw,'',1]);
-  rowsB.forEach(([a,b,c,last])=>{const d=document.createElement('div');if(c)d.className=c;d.innerHTML='<span>'+a+'</span><span>'+(b>0&&!last?'+':'')+fmt(b)+' j.</span>';bk.appendChild(d)});
-  warn.forEach(([c,t])=>{const d=document.createElement('div');d.className=c;d.textContent=t;msg.appendChild(d)});
+  if(v.stav==='prazdne'){updDose();return}
+  if(!lowBg||!cb)hypoM=false;
+  const hmOn=!!v.hypo,hg=hmOn?v.hypo.g:0;
+  lastHM=v.hypo;lastMods=v.upravy;lastRec=v.davka;
+  if(v.omezeno)$('guard').innerHTML='<div class="gd"><b>Dávka je omezená na '+fmt(S.max)+' j.</b><p>Výpočet vyšel vyšší než tvoje maximum. Zkontroluj zadání.</p></div>';
+  v.rozpis.forEach(([a,b,c,last])=>{const d=document.createElement('div');if(c)d.className=c;d.innerHTML='<span>'+a+'</span><span>'+(b>0&&!last?'+':'')+fmt(b)+' j.</span>';bk.appendChild(d)});
+  v.upozorneni.forEach(([c,t])=>{const d=document.createElement('div');d.className=c;d.textContent=t;msg.appendChild(d)});
   if(lowBg&&!cb)hypoChips(bg,msg);
   if(lowBg&&cb){const h=document.createElement('div');h.className='hyp hm';
     if(!hmOn){h.innerHTML='<span>Jíš a zároveň řešíš hypo?</span>';const b=document.createElement('button');b.className='hmb';b.textContent='🍽 Jím a řeším hypo';b.onclick=()=>{hypoM=true;hmG=null;adj=null;calc()};h.appendChild(b)}
