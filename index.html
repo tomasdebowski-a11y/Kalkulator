@@ -605,7 +605,7 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
   <div class="lg"><span><i style="background:var(--bol)"></i>Jednotlivé bolusy</span><span style="color:var(--bol)">··· součet</span><span><i style="background:var(--bas);opacity:.5"></i>Bazál</span><span>−12 h až +12 h</span></div>
   <div id="bmsg"></div>
 </div>
-<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8</em></p>
+<p class="auth"><a href="navod.html">📖 Návod k použití</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8.1</em></p>
 <p class="f" style="text-align:center">Pomůcka pro osobní použití, nenahrazuje úsudek ani radu lékaře. Křivky působení jsou modelem podle průměrných údajů ze SPC, skutečné působení se liší podle dávky, místa vpichu, pohybu a teploty. Před aplikací dávku vždy zkontroluj.</p>
 </section>
 
@@ -638,7 +638,7 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
 <div class="hdr"><h1>Nastavení</h1><div>Inzuliny, výpočet, záloha</div></div>
 <div class="c navc" id="navCard">
   <div class="navi">📖</div>
-  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat · verze 3.8</span></div>
+  <div class="navt"><b>Návod k použití</b><span>Jak kalkulátor používat · verze 3.8.1</span></div>
   <div class="navb"><a class="o" href="navod.html">Otevřít</a><a class="o" href="navod.pdf" download>PDF</a></div>
 </div>
 <div class="c">
@@ -781,7 +781,7 @@ button.gy{display:block;width:100%;min-height:50px;margin:12px 0 0;font-size:17p
   <div class="r"><button id="bak" class="o">Uložit zálohu</button><button id="rst" class="o">Obnovit ze zálohy</button></div>
   <input id="rstFile" type="file" accept=".json,application/json" style="display:none">
 </div>
-<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8</em></p>
+<p class="auth"><a href="navod.html">📖 Návod</a><span>© 2026 Tomáš Debowski</span><em class="ver">verze 3.8.1</em></p>
 </section>
 
 <section id="tWatch">
@@ -877,6 +877,24 @@ function chkBg(v){if(v===null||v===undefined)return null;if(Number.isNaN(v))retu
 function chkCb(v){if(v===null||v===undefined)return null;if(Number.isNaN(v))return['block','Sacharidy nejsou platné číslo. Napiš je třeba jako 60.'];
   if(v>LIM.cb.max)return['block','Sacharidy '+fmt(v,0)+' g jsou příliš mnoho. Není tam číslice navíc?'];
   return v>LIM.cb.ok?['ask','Sacharidy '+fmt(v,0)+' g']:null}
+/* bazál: porovnává se s vlastními posledními zápisy, žádné osobní dávky nejsou v kódu */
+const BASL={max:80,diff:.3,lo:4,hi:60};
+function basUsual(skip){const a=ofType('basal').filter(d=>d!==skip&&d.u>0).sort((x,y)=>y.t-x.t).slice(0,7).map(d=>d.u).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null}
+function chkBas(u,skip){if(u===null||Number.isNaN(u)||!(u>0))return['block','Zadej platnou dávku větší než 0.'];
+  if(u>BASL.max)return['block','Dávka bazálu '+fmt(u)+' j. je příliš vysoká. Není tam číslice navíc?'];
+  const o=basUsual(skip);
+  if(o!=null)return Math.abs(u-o)>o*BASL.diff+1e-9?['ask','Bazál '+fmt(u)+' j., obvykle zapisuješ kolem '+fmt(o)+' j.']:null;
+  return u<BASL.lo||u>BASL.hi?['ask','Bazál '+fmt(u)+' j.']:null}
+/* nastavení: [název, nejméně, běžně od, běžně do, nejvíc, hlídat i velkou změnu] */
+const SLIM={icr:['Poměr (g na 1 j.)',2,4,30,60,1],isf:['Citlivost',.3,.8,7,15,1],target:['Cílová glykémie',4,5,8,12,1],dia:['Doba účinku bolusu (h)',2,4,6,8],step:['Krok dávky (j.)',.05,.1,1,2],max:['Maximální bolus (j.)',1,3,25,50,1],
+  low:['Hranice hypo',3,3.5,4.5,5.5],high:['Horní hranice rozmezí',7,8,14,20],basInt:['Interval bazálu (h)',6,12,36,48],pre:['Předstih (min)',1,1,30,60],hypoG:['Gramy na hypo',3,8,25,40],sportPct:['Sport (%)',1,5,75,90],sickPct:['Nemoc (%)',1,5,30,50],tr1:['Šipka ↗ / ↘',.1,.1,4,6],tr2:['Šipka ↑ / ↓',.1,.1,4,6],tr3:['Šipka ⇈ / ⇊',.1,.1,5,6]};
+/* vrátí novou hodnotu, nebo null, když se nemá uložit */
+function setOk(k,raw,old){const [n,mi,a,b,mx,rel]=SLIM[k],v=strictNum(raw),keep=old!=null?'\n\nNic se nezměnilo, platí dál '+fmt(old)+'.':'';
+  if(v===null||Number.isNaN(v)){alert(n+': zadej platné číslo.'+keep);return null}
+  if(v===old)return v;
+  if(v<mi||v>mx){alert(n+': '+fmt(v)+' je mimo možné hodnoty ('+fmt(mi)+' až '+fmt(mx)+'). Zkontroluj desetinnou čárku.'+keep);return null}
+  if((v<a||v>b||(rel&&old>0&&Math.abs(v-old)>old*.3+1e-9))&&!confirm('Opravdu změnit?\n\n'+n+': '+(old!=null?fmt(old)+' → ':'')+fmt(v)))return null;
+  return v}
 /* GUARD: null = v pořádku, {s:'block'|'ask'} = dávka se neukáže a nejde zapsat; GOK = hodnoty, které uživatel potvrdil */
 let GUARD=null,GOK=null,typeT=0,typeTm=null;
 const gKey=()=>$('bg').value.trim()+'|'+$('cb').value.trim();
@@ -1276,9 +1294,9 @@ function rb(){
     [['icr','Poměr'],['isf','Citlivost'],['tg','Cíl']].forEach(([k,lab])=>{
       const l=document.createElement('label');l.textContent=lab;
       const i=document.createElement('input');i.type='number';i.inputMode='decimal';i.step='any';i.value=b[k]==null?'':b[k];if(k==='tg')i.placeholder=fmt(S.target,1);
-      i.addEventListener('input',()=>{const v=parseFloat(String(i.value).replace(',','.'));
-        if(k==='tg'&&i.value.trim()===''){delete b.tg;i.classList.remove('bad');save('bc_s',S);calc();return}
-        if(!isNaN(v)&&v>0){b[k]=v;i.classList.remove('bad');save('bc_s',S)}else i.classList.add('bad');calc()});
+      i.addEventListener('change',()=>{
+        if(k==='tg'&&i.value.trim()===''&&!i.validity.badInput){delete b.tg;save('bc_s',S);calc();return}
+        const v=setOk(k==='tg'?'target':k,i.value,b[k]);if(v!==null){b[k]=v;save('bc_s',S)}i.value=b[k]==null?'':b[k];calc()});
       l.appendChild(i);bot.appendChild(l);
     });
     row.appendChild(top);row.appendChild(bot);box.appendChild(row);
@@ -1559,7 +1577,8 @@ for(const k in BAS){const o=document.createElement('option');o.value=k;o.textCon
 $('bins').value=S.bins;$('basins').value=S.basins;
 $('bins').onchange=()=>{S.bins=$('bins').value;S.dia=BOL[S.bins].td;$('dia').value=S.dia;save('bc_s',S);rebuild();refresh()};
 $('basins').onchange=()=>{S.basins=$('basins').value;save('bc_s',S);rebuild();refresh()};
-Object.keys(DEF).forEach(k=>{$(k).value=S[k];$(k).addEventListener('input',()=>{const v=num(k);if(v!==null&&v>0){if(k==='dia'&&v<2)return;S[k]=v;save('bc_s',S);if(k==='dia')rebuild();refresh()}})});
+/* ukládá se až po dopsání (opuštění pole), ne po každé číslici */
+Object.keys(DEF).forEach(k=>{$(k).value=S[k];if(!SLIM[k])return;$(k).addEventListener('change',()=>{const v=setOk(k,$(k).value,S[k]);if(v!==null&&v!==S[k]){S[k]=v;save('bc_s',S);if(k==='dia')rebuild();refresh()}$(k).value=S[k]})});
 $('name').value=S.name||'';$('name').oninput=()=>{S.name=$('name').value;save('bc_s',S)};
 $('bg').addEventListener('input',()=>{typed();adj=null;if($('bg').value==='')trend=0;calc()});
 $('cb').addEventListener('input',()=>{typed();adj=null;calc()});
@@ -1853,14 +1872,15 @@ function editEntry(d){
   const q=id=>m.querySelector('#'+id);
   q('eX').onclick=closeModal;
   q('eS').onclick=()=>{const t=fromLocalInput(q('eT').value);let er=timeErr(t);
-    const u=has('u')?numIn(q('eU').value):undefined,c=has('carbs')?strictNum(q('eC').value):undefined,g=has('bg')?strictNum(q('eG').value):undefined,kg=has('bg')?chkBg(g):null,kc=has('carbs')?chkCb(c):null;
+    const u=has('u')?numIn(q('eU').value):undefined,c=has('carbs')?strictNum(q('eC').value):undefined,g=has('bg')?strictNum(q('eG').value):undefined,kg=has('bg')?chkBg(g):null,kc=has('carbs')?chkCb(c):null,kb=d.type==='basal'&&u!==d.u?chkBas(u,d):null;
     if(!er&&has('u')&&!(u>0))er='Zadej dávku větší než 0.';
     if(!er&&u>0&&d.type==='bolus'&&u>S.max*2)er='Dávka je nezvykle vysoká, zkontroluj ji.';
+    if(!er&&kb&&kb[0]==='block')er=kb[1];
     if(!er&&kg&&kg[0]==='block')er=kg[1];
     if(!er&&kc&&kc[0]==='block')er=kc[1];
     if(!er&&d.type==='bg'&&g==null)er='Zadej glykémii.';
     if(er){q('eE').textContent=er;return}
-    const ask=[kg&&g!==d.bg?kg[1]:'',kc&&c!==d.carbs?kc[1]:''].filter(Boolean);if(ask.length&&!confirm('Opravdu? '+ask.join(', ')+'.'))return;
+    const ask=[kb?kb[1]:'',kg&&g!==d.bg?kg[1]:'',kc&&c!==d.carbs?kc[1]:''].filter(Boolean);if(ask.length&&!confirm('Opravdu? '+ask.join(', ').replace(/\.$/,'')+'.'))return;
     if(Date.now()-t>7*864e5&&!confirm('Uložit záznam s datem '+dateCz(t)+' '+hhmm(t)+'?'))return;
     d.t=t;if(has('u'))d.u=u;if(has('carbs')){if(c>0)d.carbs=c;else delete d.carbs}if(has('bg')){if(g!=null)d.bg=g;else delete d.bg}
     const n=q('eN').value.trim();if(n)d.note=n;else delete d.note;d.ed=Date.now();
@@ -1872,7 +1892,7 @@ function basalModal(){
   const opts=[['Teď',now]];if(usual){const td=at(0),yd=at(-1);if(td<=now+5*6e4)opts.push(['Dnes '+hhmm(td),td]);opts.push(['Včera '+hhmm(yd),yd])}
   const t0=edited.when?(readTime('when')||now):now;
   const m=modal('<div class="edm"><h2>💉 Zapsat bazál '+esc((BAS[S.basins]||{}).sn||'')+'</h2><p class="f">Dlouhodobý inzulín.</p>'+
-    '<label for="bU">Dávka (j.)</label><input id="bU" type="number" inputmode="decimal" step="any" value="'+(lb?lb.u:'')+'">'+
+    '<label for="bU">Dávka (j.)</label><input id="bU" type="text" inputmode="decimal" autocomplete="off" value="'+(lb?fmt(lb.u):'')+'">'+
     '<label for="bT">Kdy jsi píchl(a)?</label><div class="qt" id="bQ">'+opts.map(([n,t],i)=>'<button type="button" data-t="'+t+'">'+n+'</button>').join('')+'</div>'+
     '<input id="bT" type="datetime-local" style="margin-top:8px" value="'+toLocalInput(t0)+'">'+
     '<div class="er" id="bE"></div><div class="btns"><button type="button" class="cn" id="bX">Zrušit</button><button type="button" class="sv" id="bS">Zapsat bazál</button></div></div>');
@@ -1880,7 +1900,8 @@ function basalModal(){
   const mark=()=>{const v=fromLocalInput(T.value);m.querySelectorAll('#bQ button').forEach(b=>b.classList.toggle('on',v!==null&&Math.abs(+b.dataset.t-v)<6e4))};
   m.querySelectorAll('#bQ button').forEach(b=>b.onclick=()=>{T.value=toLocalInput(+b.dataset.t);mark()});T.addEventListener('change',mark);T.addEventListener('input',mark);mark();
   q('bX').onclick=closeModal;
-  q('bS').onclick=()=>{const u=numIn(q('bU').value),t=fromLocalInput(T.value);let er=timeErr(t);if(!er&&!(u>0))er='Zadej dávku větší než 0.';if(er){q('bE').textContent=er;return}
+  q('bS').onclick=()=>{const u=strictNum(q('bU').value),t=fromLocalInput(T.value),kb=chkBas(u);let er=timeErr(t);if(!er&&kb&&kb[0]==='block')er=kb[1];if(er){q('bE').textContent=er;return}
+    if(kb&&!confirm('Opravdu? '+kb[1]))return;
     if(Date.now()-t>7*864e5&&!confirm('Zapsat bazál s datem '+dateCz(t)+' '+hhmm(t)+'?'))return;
     const e={id:uid(),t,type:'basal',u};const n=$('note').value.trim();if(n)e.note=n;
     L.push(e);L.sort((a,b)=>a.t-b.t);saveL();$('note').value='';resetTime('when');closeModal();refresh()}}
