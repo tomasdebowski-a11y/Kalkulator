@@ -22,7 +22,7 @@ function zadani(n){
 async function spocitej(b,url,Z){const c=await b.newContext({serviceWorkers:'block',timezoneId:'Europe/Prague'}),p=await c.newPage();const chyby=[];p.on('pageerror',e=>chyby.push(e.message));
   await p.clock.setFixedTime(CAS);await p.goto(url+'/index.html');
   const o=await p.evaluate(Z=>{const zaklad=Object.assign({},S);return Z.map(z=>{
-    Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,zaklad,{blocks:[],useBlocks:false},JSON.parse(JSON.stringify(z.s)));rebuild();
+    Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,zaklad,{blocks:[],useBlocks:false,iobMode:'vse',sportDruh:false,tpj:false,nov39:false},JSON.parse(JSON.stringify(z.s)));rebuild();
     L=z.l.map((d,i)=>({id:'x'+i,type:'bolus',t:Date.now()-d.m*6e4,u:d.u,carbs:d.c}));
     $('bg').value=String(z.bg).replace('.',',');$('cb').value=String(z.cb).replace('.',',');
     adj=null;sport=z.sport;trend=z.sip;hypoM=z.hypo;hmG=z.hg;typeT=0;GOK=z.ano?gKey():null;calc();
