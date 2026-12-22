@@ -86,6 +86,7 @@ dd{margin:2px 0 0;color:var(--tx)}
   figure img{box-shadow:none}
   a{color:inherit;text-decoration:none}
 }
+@media print{.foot{margin-top:10px;padding-top:6px;break-inside:avoid}.faq dt{margin-top:7px}}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ dd{margin:2px 0 0;color:var(--tx)}
   <img src="navod/ikona.png" alt="">
   <h1>Bolusový kalkulátor</h1>
   <p class="sub">Návod k použití – jednoduše a krok za krokem</p>
-  <p class="who">Verze 3.8.1 · prosinec 2026<br>Autor: Tomáš Debowski</p>
+  <p class="who">Verze 3.9 · prosinec 2026<br>Autor: Tomáš Debowski</p>
 </section>
 
 <p class="lead">Kalkulátor ti spočítá, <b>kolik inzulínu si píchnout k jídlu</b> nebo když máš vysokou glykémii. Hlídá i inzulín, který v těle ještě působí, pomůže ti při <b>hypu</b> a všechno si sám zapisuje do deníku.</p>
@@ -110,15 +111,16 @@ dd{margin:2px 0 0;color:var(--tx)}
   <li><a href="#s3"><span>3</span>Bolus k jídlu</a></li>
   <li><a href="#s4"><span>4</span>Kontrola čísel – ochrana proti překlepu</a></li>
   <li><a href="#s5"><span>5</span>Šipka, Sport a Nemoc</a></li>
-  <li><a href="#s6"><span>6</span>Nízká glykémie – hypo</a></li>
-  <li><a href="#s7"><span>7</span>Bazál (Toujeo)</a></li>
-  <li><a href="#s8"><span>8</span>Rychlý režim</a></li>
-  <li><a href="#s9"><span>9</span>Deník a graf</a></li>
-  <li><a href="#s10"><span>10</span>Statistiky a zpráva pro lékaře</a></li>
-  <li><a href="#s11"><span>11</span>Nastavení</a></li>
-  <li><a href="#s12"><span>12</span>Sdílení s rodinou</a></li>
-  <li><a href="#s13"><span>13</span>Záloha dat</a></li>
-  <li><a href="#s14"><span>14</span>Když něco nejde</a></li>
+  <li><a href="#s6"><span>6</span>Pizza a tučná jídla</a></li>
+  <li><a href="#s7"><span>7</span>Nízká glykémie – hypo</a></li>
+  <li><a href="#s8"><span>8</span>Bazál (Toujeo)</a></li>
+  <li><a href="#s9"><span>9</span>Rychlý režim</a></li>
+  <li><a href="#s10"><span>10</span>Deník a graf</a></li>
+  <li><a href="#s11"><span>11</span>Statistiky a zpráva pro lékaře</a></li>
+  <li><a href="#s12"><span>12</span>Nastavení</a></li>
+  <li><a href="#s13"><span>13</span>Sdílení s rodinou</a></li>
+  <li><a href="#s14"><span>14</span>Záloha dat</a></li>
+  <li><a href="#s15"><span>15</span>Když něco nejde</a></li>
 </ul>
 
 <h2 id="s1" class="pb"><span class="n">1</span>Kalkulátor na ploše telefonu</h2>
@@ -133,11 +135,11 @@ dd{margin:2px 0 0;color:var(--tx)}
 
 <h2 id="s2"><span class="n">2</span>Hlavní obrazovka</h2>
 <div class="side"><dl style="margin-top:0">
-  <dt>⭕ Kolečko – Aktivní bolus</dt><dd>Kolik inzulínu z posledních bolusů v těle <b>ještě působí</b> a za jak dlouho dozní. Kalkulátor ho od nové dávky sám odečte, abys nepíchla dvakrát.</dd>
+  <dt>⭕ Kolečko – Aktivní bolus</dt><dd>Kolik inzulínu z posledních bolusů v těle <b>ještě působí</b> a za jak dlouho dozní. Kalkulátor s ním u nové dávky sám počítá.</dd>
   <dt>🩸 Glykémie a 🍞 Sacharidy</dt><dd>Sem píšeš hodnotu z Dexcomu (mmol/l) a kolik gramů sacharidů budeš jíst.</dd>
   <dt>🍽 Moje jídla</dt><dd>Tlačítka pod políčky (např. Rohlík · 28 g). Klepnutím se sacharidy přičtou.</dd>
   <dt>💉 Doporučený bolus</dt><dd>Kolik jednotek Fiaspu si píchnout. Pod ním je velké tlačítko <span class="k">Zapsat bolus</span>.</dd>
-  <dt>⚡ Rychle a 👀 Sledovat</dt><dd>Nahoře vpravo: zjednodušený režim (kapitola 8) a sledování někoho z rodiny (kapitola 12).</dd>
+  <dt>⚡ Rychle a 👀 Sledovat</dt><dd>Nahoře vpravo: zjednodušený režim (kapitola 9) a sledování někoho z rodiny (kapitola 13).</dd>
   <dt>Lišta dole</dt><dd><b>Kalkulátor · Deník · Statistiky · Nastavení</b>.</dd>
 </dl><figure><img src="navod/01-start.jpg" alt=""><figcaption>Karta Kalkulátor</figcaption></figure></div>
 
@@ -156,6 +158,7 @@ dd{margin:2px 0 0;color:var(--tx)}
   <div class="box tip"><b>Z čeho se dávka skládá?</b>Klepni na <span class="k">Rozpis výpočtu</span>: inzulín <b>na sacharidy</b> + <b>korekce</b> (vysoká glykémie přidá, nízká ubere) − <b>aktivní bolus</b>, který ještě působí.</div>
   <div class="box tip"><b>Píchala jsi dřív?</b>Klepni na <span class="k">🕐 Teď</span> a nastav správný čas. <span class="k">📝 Poznámka</span> přidá ke dávce text, třeba „pizza“.</div>
 </div>
+<div class="box tip"><b>🍰 Dezert nebo přídavek chvíli po jídle</b>Když máš v Nastavení zapnutý <b>Dezert po jídle</b>, dostane dezert celou dávku na svoje sacharidy. Inzulín, který ještě působí z oběda, se odečte jen od korekce. Glykémie klesá? Klepni na šipku dolů a pro jistotu se odečte celý.</div>
 <p><b>Jen vysoká glykémie bez jídla?</b> Napiš jen glykémii a sacharidy nech prázdné. Kalkulátor spočítá korekci.</p>
 
 <h2 id="s4" class="pb"><span class="n">4</span>Kontrola čísel – ochrana proti překlepu</h2>
@@ -170,15 +173,46 @@ dd{margin:2px 0 0;color:var(--tx)}
 <h2 id="s5"><span class="n">5</span>Šipka, Sport a Nemoc</h2>
 <div class="shots">
   <figure class="w"><img src="navod/08-trend.jpg" alt=""><figcaption>Šipka trendu (nepovinná)</figcaption></figure>
-  <figure class="w"><img src="navod/09-sport.jpg" alt=""><figcaption>Sport a Nemoc</figcaption></figure>
 </div>
 <dl>
   <dt>Šipka trendu – nepovinná</dt><dd>Podívej se na šipku v Dexcomu a klepni na stejnou. Šipka nahoru pár jednotek přidá, šipka dolů ubere. Do 4 hodin po bolusu k jídlu se šipka nepoužije.</dd>
-  <dt>🏃 Sport</dt><dd>Chystáš se sportovat nebo jsi sportovala? Dávka se sníží (výchozí o 25 %). Po zapsání bolusu se Sport sám vypne.</dd>
-  <dt>🤒 Nemoc</dt><dd>Když jsi nemocná, bývá potřeba víc inzulínu. Dávka se zvýší (výchozí o 10 %). Nemoc platí, dokud ji sama nevypneš.</dd>
+  <dt>🤒 Nemoc</dt><dd>Když jsi nemocná, bývá potřeba víc inzulínu. Vyber <b>+10 %</b> (lehká), <b>+20 %</b> (teplota) nebo <b>+30 %</b> (horečka). Druhý den se kalkulátor zeptá, jestli jsi pořád nemocná. Když zvracíš nebo nejíš, Nemoc vypni.</dd>
 </dl>
+<h3>🏃 Sport</h3>
+<p>Klepni na <span class="k">🏃 Sport</span> a vyber, co budeš dělat. Po zapsání se Sport sám vypne.</p>
+<div class="side"><dl style="margin-top:0">
+  <dt>🍌 Svačina před sportem</dt><dd>Malá svačina asi hodinu před tréninkem. <b>Inzulín se nepočítá.</b> Kalkulátor podle glykémie poradí, kolik gramů sníst, a svačinu zapíše.</dd>
+  <dt>🚶 Lehký pohyb</dt><dd>Procházka. Z dávky k jídlu ubere 25 %.</dd>
+  <dt>🚴 Vytrvalostní sport</dt><dd>Kolo, běh, plavání, míčové hry. Ubere 50 %.</dd>
+  <dt>🏋️ Posilování</dt><dd>Nic neubírá, glykémie při něm spíš stoupá.</dd>
+  <dt>🌙 Po sportu</dt><dd>Jídlo po tréninku. Ubere 25 %, nejméně 1 jednotku.</dd>
+</dl><figure><img src="navod/09-sport.jpg" alt=""><figcaption>Svačina před sportem</figcaption></figure></div>
+<div class="side"><div><p style="margin-top:0"><b>Kontrola před spaním.</b> Po sportu může glykémie v noci klesat. Večer po otevření kalkulátor připomene, ať ji změříš, a poradí:</p>
+<ul>
+  <li><b>pod 7:</b> 20 g chleba a k tomu šunka nebo tvaroh</li>
+  <li><b>pod 10:</b> 20 g chleba bez inzulínu</li>
+  <li><b>10 a víc:</b> nic nejíst</li>
+</ul>
+<div class="box warn"><b>Do vody nebo na trénink až nad 5</b>Pod 4 nejdřív vyřeš hypo. Pod 3 ten den už nesportuj.</div></div><figure><img src="navod/26-spat.jpg" alt=""><figcaption>Kontrola před spaním</figcaption></figure></div>
+<div class="box note"><b>Nevidíš výběr sportu?</b>Zapni ho v Nastavení → <b>Dezert, sport, pizza</b>. Jinak Sport ubere vždy stejných 25 %.</div>
 
-<h2 id="s6" class="pb"><span class="n">6</span>Nízká glykémie – hypo</h2>
+<h2 id="s6" class="pb"><span class="n">6</span>Pizza a tučná jídla</h2>
+<p>Tuk a bílkoviny zvedají glykémii až za několik hodin. K jídlu se proto píchne jen na sacharidy a zbytek až potom, podle změřené glykémie.</p>
+<ol class="steps">
+  <li>Klepni na <span class="k">🍕 Tučné</span>, vyber jídlo a velikost porce. Odhad sacharidů můžeš přepsat.</li>
+  <li><b>Zapiš bolus</b> jako obvykle.</li>
+  <li><b>Za 3 hodiny</b> otevři kalkulátor a klepni na <span class="k">Zadat</span>. Napiš glykémii a šipku. Když je glykémie 9 nebo víc a neklesá, nabídne dávku.</li>
+  <li><b>Za další 2 hodiny</b> to zopakuj.</li>
+</ol>
+<div class="shots">
+  <figure><img src="navod/23-jidla.jpg" alt=""><figcaption>Seznam jídel</figcaption></figure>
+  <figure><img src="navod/24-porce.jpg" alt=""><figcaption>Porce a sacharidy</figcaption></figure>
+  <figure><img src="navod/25-tucne.jpg" alt=""><figcaption>Kontrola po 3 hodinách</figcaption></figure>
+</div>
+<div class="box warn"><b>Zamčený telefon nezazvoní</b>Připomínku uvidíš, až když kalkulátor otevřeš. Nastav si budík na telefonu. Když si píchneš před spaním, dej v Dexcomu alarm nízké glykémie na 5,0.</div>
+<div class="box note"><b>Nevidíš tlačítko 🍕?</b>Zapni Tučná jídla v Nastavení → <b>Dezert, sport, pizza</b>.</div>
+
+<h2 id="s7" class="pb"><span class="n">7</span>Nízká glykémie – hypo</h2>
 <p>Když napíšeš glykémii <b>pod hranicí hypo</b> (obvykle 4 mmol/l), vyskočí červené okno. Kalkulátor tě provede, co dělat.</p>
 <div class="shots">
   <figure><img src="navod/04-hypo.jpg" alt=""><figcaption>Co teď děláš?</figcaption></figure>
@@ -196,13 +230,13 @@ dd{margin:2px 0 0;color:var(--tx)}
   <li>Napiš sacharidy <b>celého jídla</b>, třeba 60 g.</li>
   <li>Vyber, kolik z toho <b>jde na hypo</b>, třeba 15 g. Na tyhle gramy se inzulín nepočítá.</li>
   <li>Kalkulátor spočítá <b>menší bolus</b> jen na zbytek jídla.</li>
-  <li><b>Píchni si až během jídla nebo po jídle</b> a klepni na <span class="k">💉 Zapsat bolus</span>.</li>
+  <li><b>Píchni si až během jídla nebo po jídle</b> (pod 3 začni sladkým a píchni až po jídle) a klepni na <span class="k">💉 Zapsat bolus</span>.</li>
 </ol>
 <div class="box warn"><b>Když je hypo silné</b>Točí se ti hlava, třeseš se a nejde ti mluvit nebo polykat? Nic nezapisuj, hned řekni dospělému, nebo volej <b>155</b>.</div>
 <p>Když je glykémie hodně nízká (pod 2,2), okno se zeptá, jestli číslo sedí. <b>S cukrem ale nečekej.</b></p>
 <p><span class="k">Teď ne</span> použij, jen když jsi glykémii napsala omylem.</p>
 
-<h2 id="s7"><span class="n">7</span>Bazál (Toujeo)</h2>
+<h2 id="s8"><span class="n">8</span>Bazál (Toujeo)</h2>
 <div class="side"><div><ol class="steps" style="margin-top:0">
   <li>Píchni si Toujeo jako obvykle.</li>
   <li>Klepni na modré tlačítko <span class="k">Zapsat bazál</span> a zkontroluj počet jednotek. Předvyplní se poslední dávka.</li>
@@ -213,11 +247,11 @@ dd{margin:2px 0 0;color:var(--tx)}
 <div class="side"><p style="margin-top:0"><b>Kontrola dávky:</b> kalkulátor ji porovná s tím, co obvykle zapisuješ. O jednotku nebo dvě víc či míň se neptá. Když se dávka liší o víc než 30 %, zeptá se „Opravdu?“. Dávku nad 80 jednotek zapsat nejde.</p><figure><img src="navod/07-bazal.jpg" alt=""><figcaption>Zelená fajfka = dnešní bazál je zapsaný</figcaption></figure></div>
 <div class="box tip"><b>Jak poznáš, že je čas na bazál?</b>Když u tlačítka fajfka <b>chybí</b>, dnešní bazál ještě není zapsaný.</div>
 
-<h2 id="s8"><span class="n">8</span>Rychlý režim</h2>
+<h2 id="s9"><span class="n">9</span>Rychlý režim</h2>
 <div class="side"><div><p>Tlačítko <span class="k">⚡ Rychle</span> schová všechno navíc. Zůstane jen <b>glykémie, sacharidy, dávka a zápis</b>. Hodí se ve škole nebo venku. Zpátky se vrátíš stejným tlačítkem.</p>
 <div class="box note"><b>Odpočet do jídla – volitelné</b>V Nastavení → Výpočet si můžeš zapnout <b>Odpočet do jídla</b>. Po zapsání bolusu běží odpočet (třeba 8 minut) a pak to pípne „Můžeš jíst“. Pípne jen s otevřenou aplikací a ne v tichém režimu.</div></div><figure><img src="navod/10-rychle.jpg" alt=""><figcaption>Rychlý režim</figcaption></figure></div>
 
-<h2 id="s9"><span class="n">9</span>Deník a graf</h2>
+<h2 id="s10"><span class="n">10</span>Deník a graf</h2>
 <div class="side"><ul style="margin-top:0">
   <li><b>Graf dne</b>: zelené tečky = glykémie, oranžové sloupky = sacharidy, trojúhelníčky = bolus a bazál. Šipkami <span class="k">‹</span> <span class="k">›</span> přepínáš dny.</li>
   <li>Pod grafem jsou <b>dny</b>. Klepnutím na den ho rozbalíš.</li>
@@ -232,14 +266,16 @@ dd{margin:2px 0 0;color:var(--tx)}
 </ol>
 <p>I tady kalkulátor hlídá překlepy.</p></div><figure><img src="navod/20-uprava.jpg" alt=""><figcaption>Oprava zápisu</figcaption></figure></div>
 
-<h2 id="s10"><span class="n">10</span>Statistiky a zpráva pro lékaře</h2>
+<h2 id="s11"><span class="n">11</span>Statistiky a zpráva pro lékaře</h2>
 <div class="side"><ul style="margin-top:0">
   <li>Nahoře vybereš období: <b>7 / 14 / 30 dní</b>.</li>
   <li>Karty <b>Inzulin, Glykémie, Kontrola po jídle, Bazál</b>. Už ve sbalené kartě vidíš to hlavní, klepnutím ji rozbalíš.</li>
+  <li><b>Noci a Toujeo</b>: o kolik se glykémie změní od večera do rána, zvlášť po sportu a bez sportu. Aby to fungovalo, zapisuj glykémii <b>před spaním a ráno</b>: napiš ji a klepni na <span class="k">Zapsat jen glykémii</span>.</li>
   <li><span class="k">Zpráva do PDF</span> připraví přehled pro diabetologa, můžeš ho poslat nebo vytisknout.</li>
 </ul><figure><img src="navod/12-stat.jpg" alt=""><figcaption>Statistiky</figcaption></figure></div>
+<div class="shots"><figure class="w"><img src="navod/27-noci.jpg" alt=""><figcaption>Noci po sportu a bez sportu (vymyšlená čísla)</figcaption></figure></div>
 
-<h2 id="s11"><span class="n">11</span>Nastavení</h2>
+<h2 id="s12"><span class="n">12</span>Nastavení</h2>
 <div class="shots">
   <figure><img src="navod/13-nastaveni.jpg" alt=""><figcaption>Přehled nastavení</figcaption></figure>
   <figure><img src="navod/14-vypocet.jpg" alt=""><figcaption>Výpočet</figcaption></figure>
@@ -249,16 +285,17 @@ dd{margin:2px 0 0;color:var(--tx)}
   <dt>🎨 Barvy</dt><dd>Vzhled aplikace: Máta, Moře, Malba nebo vlastní motiv.</dd>
   <dt>💉 Inzuliny</dt><dd>Jaký máš bolusový a bazální inzulín (Fiasp, Toujeo).</dd>
   <dt>🧮 Výpočet</dt><dd><b>Poměr</b> = kolik gramů sacharidů pokryje 1 jednotka. <b>Citlivost</b> = o kolik mmol/l sníží glykémii 1 jednotka. <b>Cílová glykémie</b>, <b>hranice hypo</b>, <b>maximální bolus</b> a <b>časové bloky</b>, když máš ráno jiný poměr než večer.</dd>
+  <dt>🍕 Dezert, sport, pizza</dt><dd>Tady zapneš nebo vypneš celou dávku na dezert, sport podle druhu a tučná jídla a nastavíš jejich čísla.</dd>
   <dt>🍽 Moje jídla</dt><dd>Přidej si jídla, která jíš často, a jejich sacharidy.</dd>
 </dl>
 <div class="box warn"><b>Čísla ve Výpočtu měň jen po domluvě s diabetologem</b>Na nich závisí každá dávka.</div>
 <div class="box tip"><b>Ukládá se samo</b>Napiš číslo a klepni jinam. Zjevný překlep (třeba poměr 1 místo 10) se neuloží a platí dál původní číslo. Na velkou změnu se kalkulátor zeptá.</div>
 
-<h2 id="s12"><span class="n">12</span>Sdílení s rodinou</h2>
+<h2 id="s13"><span class="n">13</span>Sdílení s rodinou</h2>
 <div class="side"><div><p>Když je sdílení zapnuté, rodiče ve svém kalkulátoru <b>vidí tvoje zápisy</b>: bolusy, bazál, sacharidy a glykémie, které zapíšeš. Hodnoty přímo z Dexcomu nevidí. Ty nemusíš dělat nic, jen normálně zapisuj.</p>
 <p>Kdo sleduje, klepne nahoře na <span class="k">👀</span> a uvidí tvůj aktivní bolus, graf a poslední zápisy.</p></div><figure><img src="navod/16-sdileni.jpg" alt=""><figcaption>Sdílení je zapnuté</figcaption></figure></div>
 
-<h2 id="s13"><span class="n">13</span>Záloha dat</h2>
+<h2 id="s14"><span class="n">14</span>Záloha dat</h2>
 <div class="side"><div><ol class="steps" style="margin-top:0">
   <li>Nastavení → <b>Zpráva a záloha</b> → zaškrtni <span class="k">☁️ Automatická záloha do cloudu</span>.</li>
   <li>Ukáže se <b>kód obnovy</b>. Zkopíruj ho a ulož do <b>Hesel</b> nebo <b>Poznámek</b> v iPhonu.</li>
@@ -266,7 +303,7 @@ dd{margin:2px 0 0;color:var(--tx)}
 </ol>
 <div class="box tip"><b>Ztratila se data?</b>Třeba po výměně telefonu nebo smazání dat Safari. Otevři kalkulátor, klepni na <span class="k">Obnovit</span>, vlož kód obnovy a všechno se vrátí.</div></div><figure><img src="navod/15-zaloha.jpg" alt=""><figcaption>Automatická záloha</figcaption></figure></div>
 
-<h2 id="s14"><span class="n">14</span>Když něco nejde</h2>
+<h2 id="s15"><span class="n">15</span>Když něco nejde</h2>
 <dl class="faq">
   <dt>Jak dostanu novou verzi?</dt><dd>Kalkulátor zavři a znovu otevři. Nová verze se nahraje sama, aplikace se jednou krátce obnoví. Číslo verze je úplně dole na kartě Kalkulátor.</dd>
   <dt>Kalkulátor zamrzl nebo nereaguje.</dt><dd>Přejeď odspodu nahoru, v přepínači aplikací ho švihni nahoru a otevři znovu. Data zůstanou.</dd>
