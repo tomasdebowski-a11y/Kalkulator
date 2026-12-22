@@ -115,6 +115,7 @@ test('noci: po sportu a bez sportu',()=>{
     {type:'bolus',t:d(13,20,30),u:5,carbs:50,bg:12},{type:'bg',t:d(13,23),bg:9},{type:'hypo',t:d(14,3),bg:3.1,carbs:15},{type:'bolus',t:d(14,8),u:5,carbs:50,bg:9});
   const n=V.noci(l,d(13,0),14);assert.equal(n.noci.length,4);
   assert.deepEqual(n.noci.map(x=>[x.vecer,x.rano,x.sport,x.hypo,x.kor]),[[9,9,false,true,0],[14,6,false,false,2],[8,7,false,false,0],[9,5,true,false,0]]);
+  assert.equal(V.noci([{type:'bolus',t:d(5,20,30),u:5,carbs:50,bg:12},{type:'bolus',t:d(6,7),u:5,carbs:50,bg:7}],d(5,0),1).noci[0].vecer,null); // glykémie u večeře se nepočítá
   assert.equal(n.sport.zmena,-4);assert.equal(n.bez.mer,2);assert.equal(n.bez.zmena,-.5);assert.equal(n.bez.hypo,1);assert.equal(n.noci[2].bazal,12);assert.equal(n.noci[3].jidlo,20)});
 
 test('pravidla nových funkcí (30 000 náhodných zadání)',()=>{
