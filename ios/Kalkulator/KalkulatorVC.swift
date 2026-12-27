@@ -42,6 +42,7 @@ final class KalkulatorVC: UIViewController {
         web.isOpaque = false
         web.backgroundColor = .clear
         web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.keyboardDismissMode = .interactive // tažením dolů se klávesnice zavře
         web.allowsLinkPreview = false
         web.navigationDelegate = self
         web.uiDelegate = self

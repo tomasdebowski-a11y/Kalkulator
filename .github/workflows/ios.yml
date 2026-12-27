@@ -37,19 +37,19 @@ jobs:
           grep -E "\.swift:.*warning:" "$V/sestaveni.txt" | sort -u || true
       - name: Zkoušky výpočtu, uložení a widgetu
         run: |
-          TEST_RUNNER_VYSTUP="$V" xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build -only-testing:KalkulatorTests > "$V/testy.txt" 2>&1; K=$?
-          grep -E "\.swift:[0-9]+: error|^DAVKY|^DATABAZE|^PDF stran|Test Case.*(passed|failed)|Executed" "$V/testy.txt" | sort -u; exit $K
+          TEST_RUNNER_VYSTUP="$V" xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build -only-testing:KalkulatorTests > "$V/testy.txt" 2>&1 && K=0 || K=$?
+          grep -E "\.swift:[0-9]+: error|^DAVKY|^DATABAZE|^PDF stran|Test Case.*(passed|failed)|Executed|TLACITKA" "$V/testy.txt" | sort -u; exit $K
       - name: Klepání – iPhone 13 Pro
         if: success() || failure()
         run: |
-          TEST_RUNNER_VYSTUP="$V" TEST_RUNNER_ZARIZENI=13pro xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build -only-testing:KalkulatorUITests > "$V/ui1.txt" 2>&1; K=$?
-          grep -E "\.swift:[0-9]+: error|Test Case.*(passed|failed)|Executed" "$V/ui1.txt" | sort -u; exit $K
+          TEST_RUNNER_VYSTUP="$V" TEST_RUNNER_ZARIZENI=13pro xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build -only-testing:KalkulatorUITests > "$V/ui1.txt" 2>&1 && K=0 || K=$?
+          grep -E "\.swift:[0-9]+: error|Test Case.*(passed|failed)|Executed|TLACITKA" "$V/ui1.txt" | sort -u; exit $K
       - name: Klepání – iPhone 12 mini
         if: success() || failure()
         run: |
           xcrun simctl shutdown zk-13-Pro || true
-          TEST_RUNNER_VYSTUP="$V" TEST_RUNNER_ZARIZENI=12mini xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-12-mini' -derivedDataPath build -only-testing:KalkulatorUITests > "$V/ui2.txt" 2>&1; K=$?
-          grep -E "\.swift:[0-9]+: error|Test Case.*(passed|failed)|Executed" "$V/ui2.txt" | sort -u; exit $K
+          TEST_RUNNER_VYSTUP="$V" TEST_RUNNER_ZARIZENI=12mini xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-12-mini' -derivedDataPath build -only-testing:KalkulatorUITests > "$V/ui2.txt" 2>&1 && K=0 || K=$?
+          grep -E "\.swift:[0-9]+: error|Test Case.*(passed|failed)|Executed|TLACITKA" "$V/ui2.txt" | sort -u; exit $K
       - name: Snímky do záznamu
         if: always()
         run: |

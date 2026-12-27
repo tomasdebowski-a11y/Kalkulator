@@ -19,6 +19,7 @@ final class KalkulatorUITests: XCTestCase {
     }
 
     private func spust(_ skript: String = "") {
+        app.launchArguments = ["-AppleLanguages", "(cs)", "-AppleLocale", "cs_CZ"]
         app.launchEnvironment["KALK_SKRIPT"] = skript
         app.launch()
         XCTAssertTrue(web.waitForExistence(timeout: 60), "aplikace se otevřela")
@@ -47,8 +48,8 @@ final class KalkulatorUITests: XCTestCase {
         snimek("3-klavesnice")
         pole.element(boundBy: 1).tap()
         app.typeText("40")
-        web.staticTexts["Doporučený bolus"].firstMatch.tap()
-        sleep(1)
+        snimek("4a-pred-zavrenim")
+        zavriKlavesnici()
         snimek("4-davka")
         tlacitko("Zapsat bolus").tap()
         sleep(1)
@@ -74,7 +75,8 @@ final class KalkulatorUITests: XCTestCase {
         zavriSdileni()
 
         tlacitko("Zpráva do PDF").tap()
-        sleep(6)
+        _ = app.navigationBars.firstMatch.waitForExistence(timeout: 20)
+        sleep(3)
         snimek("9-zprava-pdf")
         zavriNahled()
 
@@ -101,10 +103,24 @@ final class KalkulatorUITests: XCTestCase {
         snimek("15-malba")
     }
 
+    private func zavriKlavesnici() {
+        let hotovo = app.buttons.matching(NSPredicate(format: "label IN {'Hotovo','Done','OK','selected','checkmark'} OR identifier IN {'Done','checkmark'}")).firstMatch
+        if hotovo.exists { hotovo.tap() } else {
+            print("TLACITKA", app.buttons.allElementsBoundByIndex.map { "\($0.identifier)|\($0.label)" })
+            app.coordinate(withNormalizedOffset: .init(dx: 0.94, dy: 0.6)).tap()
+        }
+        sleep(2)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "klávesnice se zavřela")
+    }
+
     private func zavriSdileni() {
+        let list = app.otherElements["ActivityListView"]
+        XCTAssertTrue(list.waitForExistence(timeout: 10), "nabídka sdílení se otevřela")
         let z = app.buttons.matching(NSPredicate(format: "identifier CONTAINS 'close' OR label IN {'Zavřít','Close','Zrušit','Cancel'}")).firstMatch
         if z.exists { z.tap() } else { app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.06)).tap() }
-        sleep(2)
+        for _ in 0..<10 where list.exists { sleep(1) }
+        XCTAssertFalse(list.exists, "nabídka sdílení se zavřela")
+        sleep(1)
     }
 
     private func zavriNahled() {
