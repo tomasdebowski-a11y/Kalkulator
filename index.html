@@ -1550,7 +1550,7 @@ function shStatus(){const el=$('shStat');if(!el||!S.share)return;
   if(S.share.err&&S.share.pending){el.className='stx '+(navigator.onLine?'err':'wait');el.textContent=navigator.onLine?'Odeslání se nepovedlo ('+S.share.err+'). Zkusím to znovu.':'Bez internetu. Odešlu, až bude připojení.';return}
   if(S.share.pending){el.className='stx wait';el.textContent='Odesílám…';return}
   el.className='stx ok';el.textContent=S.share.last?'✓ Rodina vidí stav z '+hhmm(S.share.last)+(dayKey(S.share.last)!==dayKey(Date.now())?' ('+dateCz(S.share.last)+')':''):'Zatím nic neodesláno.'}
-function shareLink(){const p={d:S.share.db,i:S.share.id,k:S.share.key,n:(S.share.name||'').trim()||'Dcera'};return location.origin+location.pathname+'#sledovat='+b64u(new TextEncoder().encode(JSON.stringify(p)))}
+function shareLink(){const p={d:S.share.db,i:S.share.id,k:S.share.key,n:(S.share.name||'').trim()||'Dcera'};return(window.NATIV?NATIV.web:location.origin+location.pathname)+'#sledovat='+b64u(new TextEncoder().encode(JSON.stringify(p)))}
 function shUi(){const sh=S.share||{};$('shDb').value=sh.db||DEFAULT_DB;$('shName').value=sh.name||'';$('shOn').checked=!!sh.on;$('shTools').hidden=!sh.on;$('rulesTxt').textContent=RULES;shStatus();refresh()}
 function shEnsure(){if(!S.share)S.share={};if(!S.share.db)S.share.db=DEFAULT_DB;if(!S.share.id){S.share.id=rnd(18);S.share.key=rnd(32)}}
 function shInit(){
@@ -1777,7 +1777,7 @@ $('bak').onclick=()=>share('bolus-zaloha-'+stamp()+'.json',JSON.stringify({app:'
 $('rst').onclick=()=>$('rstFile').click();
 $('rstFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.L))throw 0;
   if(!confirm('Obnovit ze zálohy? Současná data v telefonu ('+L.length+' záznamů) se nahradí '+j.L.length+' záznamy ze zálohy.'))return;
-  S=Object.assign({},DEF,j.S||{});L=j.L;F=j.F||[];save('bc_s',S);saveL();save('bc_f',F);location.reload()}catch(err){alert('Soubor není platná záloha.')}};r.readAsText(f);e.target.value=''};
+  S=Object.assign({},DEF,j.S||{});if(window.NATIV)NATIV.poObnove(S);L=j.L;F=j.F||[];save('bc_s',S);saveL();save('bc_f',F);location.reload()}catch(err){alert('Soubor není platná záloha.')}};r.readAsText(f);e.target.value=''};
 
 for(const k in BOL){const o=document.createElement('option');o.value=k;o.textContent=BOL[k].n;$('bins').appendChild(o)}
 for(const k in BAS){const o=document.createElement('option');o.value=k;o.textContent=BAS[k].n;$('basins').appendChild(o)}
@@ -2002,7 +2002,7 @@ $('bkRestore').onclick=()=>{const m=modal('<h2 style="margin:0 0 6px">☁️ Obn
       const j=await decObj(e,d.k);if(!j||!Array.isArray(j.L))throw new Error('bad');
       const fresh=!L.length;const add=bkMerge(j);
       if(fresh&&j.S){const keepTheme=S.theme;S=Object.assign({},DEF,j.S);if(!S.theme)S.theme=keepTheme}
-      S.bk={on:true,code:bkNorm(inp.value).replace(/(.{5})(?=.)/g,'$1-'),id:d.id,k:d.k,last:j.ts||0,err:'',n:L.length};
+      S.bk={on:true,code:bkNorm(inp.value).replace(/(.{5})(?=.)/g,'$1-'),id:d.id,k:d.k,last:j.ts||0,err:'',n:L.length};if(window.NATIV)NATIV.poObnove(S);
       save('bc_s',S);saveL();save('bc_f',F);msg.innerHTML='✓ Obnoveno: '+add+' záznamů'+(fresh?' a nastavení':'')+'. Načítám…';setTimeout(()=>location.reload(),1200)}
     catch(err){msg.innerHTML=err.message==='code'?'Kód má 20 znaků (4 skupiny po 5). Zkontroluj ho.':err.message==='none'?'Pro tento kód žádná záloha není. Zkontroluj kód.':err.message==='rules'?'Databáze zálohy zatím nepovoluje (chybí pravidla ve Firebase).':err.name==='OperationError'?'Kód nesedí k záloze.':'Zálohu se nepodařilo načíst. Zkontroluj internet.'}}};
 // prázdný kalkulátor → nabídka obnovy

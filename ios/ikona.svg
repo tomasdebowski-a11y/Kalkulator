@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1024" height="1024">
+<defs>
+<radialGradient id="bg" cx=".42" cy=".25" r=".9"><stop offset="0" stop-color="#1fb5a6"/><stop offset=".55" stop-color="#17897f"/><stop offset="1" stop-color="#0d5f59"/></radialGradient>
+<linearGradient id="bun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbc062"/><stop offset="1" stop-color="#e58d2b"/></linearGradient>
+<linearGradient id="bun2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a746"/><stop offset="1" stop-color="#dc8023"/></linearGradient>
+<linearGradient id="sal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd04f"/><stop offset="1" stop-color="#4fa934"/></linearGradient>
+<linearGradient id="mas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d4326"/><stop offset="1" stop-color="#5f2d17"/></linearGradient>
+<linearGradient id="st" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+<clipPath id="ok"><rect x="-39" y="-128" width="78" height="112" rx="14"/></clipPath>
+</defs>
+<rect width="1080" height="1080" fill="url(#bg)"/>
+<ellipse cx="445" cy="733" rx="313" ry="23" fill="#0a4f4a" opacity=".5"/>
+<path d="M145 624a12 12 0 0 1 12-12H733a12 12 0 0 1 12 12V640a80 80 0 0 1-80 80H225a80 80 0 0 1-80-80Z" fill="url(#bun2)"/>
+<rect x="142" y="520" width="606" height="82" rx="40" fill="url(#mas)"/>
+<rect x="180" y="524" width="530" height="16" rx="8" fill="#9a5636"/>
+<path d="M148 480H743V523H663L610 577 558 523H315L270 566 227 523H148Z" fill="#ffd23f"/>
+<rect x="173" y="440" width="544" height="51" rx="14" fill="#e8463a"/>
+<path d="M150 406H740a18 18 0 0 1 18 20C755 465 745 480 712 480 680 480 665 470 654 436 643 470 628 480 601 480 575 480 560 470 550 436 539 470 524 480 497 480 471 480 456 470 446 436 435 470 420 480 393 480 367 480 352 470 341 436 330 470 315 480 289 480 262 480 247 470 237 436 226 470 211 480 178 480 145 480 135 465 132 426a18 18 0 0 1 18-20Z" fill="url(#sal)"/>
+<path d="M149 402C149 240 280 138 445 138S741 240 741 402a18 18 0 0 1-18 18H167a18 18 0 0 1-18-18Z" fill="url(#bun)"/>
+<path d="M194 353C206 240 310 172 446 172" fill="none" stroke="#fdd995" stroke-width="14" stroke-linecap="round"/>
+<g fill="#fff6e0"><ellipse cx="398" cy="194" rx="19" ry="10" transform="rotate(12 398 194)"/><ellipse cx="502" cy="201" rx="19" ry="10" transform="rotate(-14 502 201)"/><ellipse cx="303" cy="237" rx="19" ry="10" transform="rotate(-26 303 237)"/><ellipse cx="597" cy="246" rx="19" ry="10" transform="rotate(30 597 246)"/><ellipse cx="464" cy="275" rx="19" ry="10" transform="rotate(-10 464 275)"/><ellipse cx="360" cy="294" rx="19" ry="10" transform="rotate(22 360 294)"/><ellipse cx="256" cy="322" rx="19" ry="10" transform="rotate(-30 256 322)"/><ellipse cx="559" cy="318" rx="19" ry="10" transform="rotate(14 559 318)"/><ellipse cx="654" cy="331" rx="19" ry="10" transform="rotate(20 654 331)"/></g>
+<circle cx="782" cy="782" r="248" fill="#0b655e"/>
+<circle cx="782" cy="782" r="220" fill="#fff"/>
+<g transform="translate(800 798) rotate(-45)">
+<rect x="-10" y="-222" width="20" height="100" rx="10" fill="#64748b"/>
+<rect x="-10" y="70" width="20" height="100" fill="#64748b"/>
+<rect x="-27" y="-154" width="54" height="50" rx="12" fill="url(#st)"/>
+<rect x="-62" y="-118" width="124" height="205" rx="18" fill="url(#st)"/>
+<g transform="translate(-9 24)"><rect x="-39" y="-128" width="78" height="112" rx="14" fill="#dbeafe"/><rect x="-39" y="-72" width="78" height="60" fill="#93c5fd" clip-path="url(#ok)"/></g>
+<rect x="-86" y="74" width="172" height="30" rx="15" fill="url(#st)"/>
+<rect x="-66" y="150" width="132" height="32" rx="16" fill="url(#st)"/>
+</g></svg>

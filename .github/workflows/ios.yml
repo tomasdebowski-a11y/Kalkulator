@@ -1,0 +1,36 @@
+name: iPhone aplikace – zkouška
+on:
+  push:
+    branches: ['ios-**']
+permissions:
+  contents: read
+jobs:
+  zkouska:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prostředí
+        run: |
+          sudo systemsetup -settimezone Europe/Prague || true
+          xcodebuild -version; xcrun simctl list runtimes; date
+          node testy/vloz.js --kontrola
+      - name: Sestavení a testy (iPhone 13 Pro)
+        run: |
+          mkdir -p "$RUNNER_TEMP/vystup"
+          ID=$(xcrun simctl create zk13 com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro)
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
+          set -o pipefail
+          TEST_RUNNER_VYSTUP="$RUNNER_TEMP/vystup" xcodebuild test -project ios/Kalkulator.xcodeproj -scheme Kalkulator \
+            -destination "id=$ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/vystup/sestaveni.txt" | grep -E "error:|warning: |DAVKY|DATABAZE|PDF stran|Test Case|Executed|\*\* " || { tail -60 "$RUNNER_TEMP/vystup/sestaveni.txt"; exit 1; }
+      - name: Sestavení pro skutečný telefon
+        run: xcodebuild build -project ios/Kalkulator.xcodeproj -scheme Kalkulator -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO | tail -3
+      - name: Snímky
+        if: always()
+        run: bash ios/snimky.sh "$RUNNER_TEMP/vystup"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vystup
+          path: ${{ runner.temp }}/vystup
+          retention-days: 7
