@@ -1,0 +1,16 @@
+// Jediné místo, kde se mění totožnost aplikace.
+//
+// ZKOUŠKA ZDARMA (teď):       cz.debowski.kalkulator.zkouska   a název Bolus test
+// PO ZAPLACENÍ ÚČTU:          cz.debowski.kalkulator           a název Bolus
+//
+// Zkušební a ostrá aplikace mají schválně jiné označení. Apple totiž může označení
+// použité u účtu zdarma držet a u placeného ho pak odmítnout.
+
+APP_ID = cz.debowski.kalkulator.zkouska
+NAZEV = Bolus test
+VERZE = 0.1
+
+// Odvozené, neměnit.
+SKUPINA = group.$(APP_ID)
+PRODUCT_BUNDLE_IDENTIFIER = $(APP_ID)
+MARKETING_VERSION = $(VERZE)

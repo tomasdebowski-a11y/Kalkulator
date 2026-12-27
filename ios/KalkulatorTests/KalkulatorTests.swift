@@ -1,4 +1,5 @@
 import PDFKit
+import SwiftUI
 import WebKit
 import XCTest
 @testable import Kalkulator
@@ -19,8 +20,8 @@ final class KalkulatorTests: XCTestCase {
         try? FileManager.default.removeItem(at: slozka)
     }
 
-    private func spust(_ u: Uloziste? = nil, data: WKWebsiteDataStore = .nonPersistent(), predem: String? = nil) async -> KalkulatorVC {
-        let vc = KalkulatorVC(uloziste: u ?? Uloziste(slozka: slozka), webData: data)
+    private func spust(_ u: Uloziste? = nil, data: WKWebsiteDataStore? = nil, predem: String? = nil) async -> KalkulatorVC {
+        let vc = KalkulatorVC(uloziste: u ?? Uloziste(slozka: slozka), webData: data ?? .nonPersistent())
         vc.skriptPredem = predem
         let scena = UIApplication.shared.connectedScenes.first as! UIWindowScene
         okno = UIWindow(windowScene: scena)
@@ -43,7 +44,7 @@ final class KalkulatorTests: XCTestCase {
         XCTAssertTrue(podminka(), co)
     }
 
-    /// 1000 vzorových zadání musí dát stejnou dávku, rozpis i upozornění jako webová verze.
+    /// 1552 vzorových zadání musí dát stejnou dávku, rozpis i upozornění jako webová verze.
     func testDavkyStejneJakoNaWebu() async throws {
         // Pevný čas jako při uložení vzoru: 15. 1. 2026 12:00 v Praze.
         let cas = "{const D=Date,T=Date.UTC(2026,0,15,11);window.Date=class extends D{constructor(...a){a.length?super(...a):super(T)}static now(){return T}}}"
@@ -67,7 +68,7 @@ final class KalkulatorTests: XCTestCase {
         """, ["vzor": vzor]) as? [String: Any]
         let r = try XCTUnwrap(v)
         print("DAVKY", r["pocet"]!, "s dávkou", r["davek"]!, "rozdílů", r["ruzne"]!)
-        XCTAssertEqual(r["pocet"] as? Int, 1000)
+        XCTAssertEqual(r["pocet"] as? Int, 1552)
         XCTAssertGreaterThan(r["davek"] as? Int ?? 0, 300)
         XCTAssertEqual(r["ruzne"] as? Int, 0, r["priklad"] as? String ?? "")
     }
@@ -155,6 +156,92 @@ final class KalkulatorTests: XCTestCase {
         XCTAssertTrue(pdf.string?.contains("Záznamy deníku") == true, "text zprávy")
         XCTAssertFalse(pdf.string?.contains("Zapsat bolus") == true, "ve zprávě nemá být obrazovka")
         if let cil = ProcessInfo.processInfo.environment["VYSTUP"] { try? FileManager.default.copyItem(at: u, to: URL(filePath: cil).appending(path: "zprava.pdf")) }
+    }
+
+    /// Widget musí ukazovat stejné číslo jako aplikace, teď i později.
+    func testWidgetJakoAplikace() async throws {
+        let vc = await spust()
+        _ = try await js(vc, "S.basins='toujeo';L=[{id:'a',type:'bolus',t:Date.now()-36e5,u:4.5,carbs:45,bg:6},{id:'b',type:'bolus',t:Date.now()-4*36e5,u:6,carbs:60},{id:'c',type:'basal',t:Date.now()-14*36e5,u:20}];save('bc_s',S);saveL();")
+        await pockej("podklad pro widget") { vc.snimek?.bazal?.u == 20 }
+        let s = try XCTUnwrap(vc.snimek)
+        for h in stride(from: 0.0, through: 5.0, by: 0.37) {
+            let web = try await js(vc, "return bolusIOB(t)", ["t": s.od + h * 3_600_000]) as? Double ?? -1
+            XCTAssertEqual(s.aktivni(Date(timeIntervalSince1970: s.od / 1000 + h * 3600)), web, accuracy: 0.01, "za \(h) h")
+        }
+        XCTAssertEqual(try XCTUnwrap(s.konec), s.od + 4 * 3_600_000, accuracy: 5000)
+        // zápis a čtení souboru, který si widget bere
+        let f = slozka.appending(path: "w.json")
+        try FileManager.default.createDirectory(at: slozka, withIntermediateDirectories: true)
+        try s.uloz(f)
+        XCTAssertEqual(Snimek.nacti(f), s)
+        XCTAssertNotNil(Snimek.soubor, "společná složka s widgetem")
+    }
+
+    func testWidgetCasyATexty() throws {
+        let k = Calendar.current
+        let ted = k.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 14, minute: 3))!
+        let ms = { (h: Double) in (ted.timeIntervalSince1970 + h * 3600) * 1000 }
+        XCTAssertEqual(Snimek.kdy(ms(-1), ted), "13:03")
+        XCTAssertEqual(Snimek.kdy(ms(-15), ted), "včera 23:03")
+        XCTAssertEqual(Snimek.kdy(ms(-39), ted), "25. 12. 23:03")
+        XCTAssertEqual(Snimek.kdy(ms(10), ted), "zítra 0:03")
+        XCTAssertEqual(Snimek.cislo(2.84), "2,8")
+        XCTAssertEqual(Snimek.cislo(3.0), "3")
+        XCTAssertEqual(Snimek.cislo(0.04), "0")
+        XCTAssertEqual(Snimek.cislo(4.5, 2), "4,5")
+        var s = Snimek.ukazka
+        s.od = ms(0); s.konec = ms(4)
+        let casy = s.casy(od: ted)
+        XCTAssertEqual(casy.first, ted)
+        XCTAssertTrue(casy.count > 48 && casy.count < 60, "\(casy.count)")
+        XCTAssertEqual(s.aktivni(ted.addingTimeInterval(5 * 3600)), 0)
+        XCTAssertFalse(s.pusobi(ted.addingTimeInterval(5 * 3600)))
+        // starý nebo cizí zápis widget neukáže
+        let f = slozka.appending(path: "x.json")
+        try FileManager.default.createDirectory(at: slozka, withIntermediateDirectories: true)
+        s.v = 2
+        try s.uloz(f)
+        XCTAssertNil(Snimek.nacti(f))
+    }
+
+    /// Obrázky widgetů ke kontrole vzhledu.
+    func testWidgetObrazky() throws {
+        guard let cil = ProcessInfo.processInfo.environment["VYSTUP"] else { return }
+        let ted = Date(), od = ted.timeIntervalSince1970 * 1000, h = 3_600_000.0
+        var s = Snimek(od: od, krok: 300_000, iob: (0...48).map { 2.8 * (1 - Double($0) / 48) }, podily: (0...48).map { 0.7 * (1 - Double($0) / 48) },
+                       konec: od + 4 * h, bolus: .init(t: od - h, u: 4.5), bazal: .init(t: od - 20 * h, u: 20), bazalNazev: "Toujeo")
+        var nic = s
+        nic.iob = []; nic.podily = []; nic.konec = nil
+        func karta(_ v: some View, _ sirka: CGFloat, _ vyska: CGFloat) -> some View {
+            v.padding(16).frame(width: sirka, height: vyska).background(.background, in: .rect(cornerRadius: 24))
+        }
+        func uloz(_ n: String, _ v: some View, _ schema: ColorScheme) throws {
+            let r = ImageRenderer(content: v.environment(\.colorScheme, schema).environment(\.locale, Locale(identifier: "cs")))
+            r.scale = 2
+            try XCTUnwrap(r.uiImage?.pngData()).write(to: URL(filePath: cil).appending(path: n))
+        }
+        for (n, schema) in [("widget-svetly.png", ColorScheme.light), ("widget-tmavy.png", .dark)] {
+            var modra = s
+            modra.barva = "#2f6fd0"
+            s.barva = nil
+            // iPhone 13 Pro 158/338, iPhone 12 mini 155/329
+            try uloz(n, VStack(spacing: 14) {
+                HStack(spacing: 14) {
+                    karta(MalyWidget(d: .init(snimek: s, cas: ted)), 158, 158)
+                    karta(MalyWidget(d: .init(snimek: nic, cas: ted)), 158, 158)
+                    karta(MalyWidget(d: .init(snimek: nil, cas: ted)), 158, 158)
+                }
+                HStack(spacing: 14) {
+                    karta(StredniWidget(d: .init(snimek: modra, cas: ted)), 338, 158)
+                    karta(StredniWidget(d: .init(snimek: nic, cas: ted)), 329, 155)
+                }
+                HStack(spacing: 14) {
+                    ZamekKruh(d: .init(snimek: s, cas: ted)).frame(width: 72, height: 72)
+                    ZamekObdelnik(d: .init(snimek: s, cas: ted)).frame(width: 160, height: 72)
+                    ZamekRadek(d: .init(snimek: s, cas: ted))
+                }.foregroundStyle(.white).padding().background(.black)
+            }.padding(20).background(schema == .dark ? Color(white: 0.25) : Color(white: 0.8)), schema)
+        }
     }
 
     func testJenVlastniSoubory() {

@@ -18,7 +18,7 @@
     for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k !== V) data[k] = vem.call(LS, k); }
     posli({ co: 'vse', verze: v, data });
   }
-  const zmena = (k, h) => { v++; posli({ co: 'jedno', klic: k, hodnota: h, verze: v }); dej.call(LS, V, String(v)); };
+  const zmena = (k, h) => { v++; posli({ co: 'jedno', klic: k, hodnota: h, verze: v }); dej.call(LS, V, String(v)); if (k === 'bc_l' || k === 'bc_s') widget(); };
   P.setItem = function (k, h) {
     k = String(k); h = String(h);
     if (this !== LS) return dej.call(this, k, h);
@@ -48,7 +48,33 @@
     return z;
   } });
 
+  /* ---- podklad pro widget: průběh aktivního bolusu spočítaný tímhle kalkulátorem ---- */
+  let wT = null;
+  const snimek = () => {
+    clearTimeout(wT);
+    try {
+      if (WATCH) return;            // při sledování někoho z rodiny jsou na obrazovce cizí data
+      const ted = Date.now(), krok = 3e5, h = 36e5;
+      const posl = t => L.filter(d => d.type === t && d.t <= ted).reduce((a, d) => !a || d.t > a.t ? d : a, null);
+      const bol = L.filter(d => d.type === 'bolus' && d.t <= ted && ted - d.t < MB.td * h);
+      const pusobi = bol.length && bolusIOB(ted) >= .05;
+      const konec = pusobi ? Math.max(...bol.map(d => d.t + MB.td * h)) : null;
+      const iob = [], podily = [];
+      for (let t = ted; konec && t < konec + 2 * krok; t += krok) {
+        const I = bolusIOB(t), c = bol.reduce((s, d) => s + (t - d.t < MB.td * h ? d.u : 0), 0);
+        iob.push(+I.toFixed(4)); podily.push(c ? +(I / c).toFixed(4) : 0);
+      }
+      const b = posl('bolus'), z = S.basins === 'none' ? null : posl('basal'), zaznam = d => d && { t: d.t, u: d.u };
+      pozadej({ co: 'widget', snimek: JSON.stringify({ v: 1, od: ted, krok, iob, podily, konec, bolus: zaznam(b), bazal: zaznam(z),
+        bazalNazev: S.basins === 'none' ? '' : (BAS[S.basins] || {}).sn || '', barva: S.accent || null }) }).catch(() => {});
+    } catch (e) { /* stránka s návodem kalkulátor nemá */ }
+  };
+  const widget = () => { clearTimeout(wT); wT = setTimeout(snimek, 250); };
+  addEventListener('load', widget);
+  document.addEventListener('visibilitychange', snimek);
+
   window.NATIV = {
+    snimek,
     web: 'https://tomasdebowski-a11y.github.io/Kalkulator/',
     // Po obnovení ze zálohy se v aplikaci vypne odesílání. Jinak by aplikace a web
     // přepisovaly jedna druhé stejnou zálohu a stejné sdílení s rodinou.

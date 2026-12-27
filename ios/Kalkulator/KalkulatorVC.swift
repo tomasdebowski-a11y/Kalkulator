@@ -1,6 +1,7 @@
 import QuickLook
 import UIKit
 import WebKit
+import WidgetKit
 
 final class KalkulatorVC: UIViewController {
     private let uloziste: Uloziste
@@ -10,10 +11,12 @@ final class KalkulatorVC: UIViewController {
     /// Pro testy: skript spuštěný před kalkulátorem.
     var skriptPredem: String?
     var poNacteni: (() -> Void)?
+    /// Naposledy předaný podklad pro widget.
+    private(set) var snimek: Snimek?
 
-    init(uloziste: Uloziste = .spolecne, webData: WKWebsiteDataStore = .default()) {
-        self.uloziste = uloziste
-        self.webData = webData
+    init(uloziste: Uloziste? = nil, webData: WKWebsiteDataStore? = nil) {
+        self.uloziste = uloziste ?? .spolecne
+        self.webData = webData ?? .default()
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -74,6 +77,12 @@ final class KalkulatorVC: UIViewController {
             return true
         case "nezhasinat":
             UIApplication.shared.isIdleTimerDisabled = z["ano"] as? Bool ?? false
+            return true
+        case "widget":
+            let s = try JSONDecoder().decode(Snimek.self, from: Data((z["snimek"] as? String ?? "").utf8))
+            snimek = s
+            try s.uloz()
+            WidgetCenter.shared.reloadAllTimelines()
             return true
         default: return false
         }

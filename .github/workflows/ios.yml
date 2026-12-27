@@ -2,35 +2,58 @@ name: iPhone aplikace – zkouška
 on:
   push:
     branches: ['ios-**']
+    paths: ['ios/**', 'index.html', 'navod.html', 'testy/vzor-davky.json', '.github/workflows/ios.yml']
 permissions:
   contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   zkouska:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 55
+    env:
+      P: -project ios/Kalkulator.xcodeproj -scheme Kalkulator
     steps:
       - uses: actions/checkout@v4
       - name: Prostředí
         run: |
-          sudo systemsetup -settimezone Europe/Prague || true
-          xcodebuild -version; xcrun simctl list runtimes; date
+          sudo systemsetup -settimezone Europe/Prague >/dev/null 2>&1 || true
+          xcodebuild -version; date
           node testy/vloz.js --kontrola
-      - name: Sestavení a testy (iPhone 13 Pro)
-        run: |
-          mkdir -p "$RUNNER_TEMP/vystup"
-          ID=$(xcrun simctl create zk13 com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro)
-          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
-          set -o pipefail
-          TEST_RUNNER_VYSTUP="$RUNNER_TEMP/vystup" xcodebuild test -project ios/Kalkulator.xcodeproj -scheme Kalkulator \
-            -destination "id=$ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/vystup/sestaveni.txt" | grep -E "error:|warning: |DAVKY|DATABAZE|PDF stran|Test Case|Executed|\*\* " || { tail -60 "$RUNNER_TEMP/vystup/sestaveni.txt"; exit 1; }
+          echo "V=$RUNNER_TEMP/vystup" >> "$GITHUB_ENV"; mkdir -p "$RUNNER_TEMP/vystup"
+          for T in 13-Pro 12-mini; do xcrun simctl create "zk-$T" com.apple.CoreSimulator.SimDeviceType.iPhone-$T; done
+          xcrun simctl boot zk-13-Pro
       - name: Sestavení pro skutečný telefon
-        run: xcodebuild build -project ios/Kalkulator.xcodeproj -scheme Kalkulator -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO | tail -3
-      - name: Snímky
+        run: |
+          set -o pipefail
+          xcodebuild build $P -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO > "$V/telefon.txt" 2>&1 || { grep -E "error" "$V/telefon.txt"; exit 1; }
+          grep -E "\.swift:.*warning:" "$V/telefon.txt" | sort -u || true
+          A=build2/Build/Products/Release-iphoneos/Kalkulator.app; du -sh $A; ls $A $A/PlugIns; plutil -p $A/Info.plist | grep -E "Bundle(Id|Disp|Short)|Spolecna|Minimum"
+      - name: Sestavení zkoušek
+        run: |
+          xcodebuild build-for-testing $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build > "$V/sestaveni.txt" 2>&1 || { grep -E "error" "$V/sestaveni.txt"; exit 1; }
+          grep -E "\.swift:.*warning:" "$V/sestaveni.txt" | sort -u || true
+      - name: Zkoušky výpočtu, uložení a widgetu
+        run: |
+          TEST_RUNNER_VYSTUP="$V" xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build -only-testing:KalkulatorTests > "$V/testy.txt" 2>&1; K=$?
+          grep -E "\.swift:[0-9]+: error|^DAVKY|^DATABAZE|^PDF stran|Test Case.*(passed|failed)|Executed" "$V/testy.txt" | sort -u; exit $K
+      - name: Klepání – iPhone 13 Pro
+        if: success() || failure()
+        run: |
+          TEST_RUNNER_VYSTUP="$V" TEST_RUNNER_ZARIZENI=13pro xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build -only-testing:KalkulatorUITests > "$V/ui1.txt" 2>&1; K=$?
+          grep -E "\.swift:[0-9]+: error|Test Case.*(passed|failed)|Executed" "$V/ui1.txt" | sort -u; exit $K
+      - name: Klepání – iPhone 12 mini
+        if: success() || failure()
+        run: |
+          xcrun simctl shutdown zk-13-Pro || true
+          TEST_RUNNER_VYSTUP="$V" TEST_RUNNER_ZARIZENI=12mini xcodebuild test-without-building $P -destination 'platform=iOS Simulator,name=zk-12-mini' -derivedDataPath build -only-testing:KalkulatorUITests > "$V/ui2.txt" 2>&1; K=$?
+          grep -E "\.swift:[0-9]+: error|Test Case.*(passed|failed)|Executed" "$V/ui2.txt" | sort -u; exit $K
+      - name: Snímky do záznamu
         if: always()
-        run: bash ios/snimky.sh "$RUNNER_TEMP/vystup"
+        run: |
+          cd "$V"; for f in *.png; do sips -s format jpeg -s formatOptions 55 -Z 1100 "$f" --out "${f%.png}.jpg" >/dev/null; done
+          for f in *.jpg zprava.pdf; do [ -f "$f" ] && echo "@@SOUBOR $f $(base64 -i "$f" | tr -d '\n')"; done; true
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: vystup
-          path: ${{ runner.temp }}/vystup
-          retention-days: 7
+        with: { name: vystup, path: '${{ runner.temp }}/vystup', retention-days: 7 }
