@@ -23,16 +23,17 @@ jobs:
           node testy/vloz.js --kontrola
           echo "V=$RUNNER_TEMP/vystup" >> "$GITHUB_ENV"; mkdir -p "$RUNNER_TEMP/vystup"
           for T in 13-Pro 12-mini; do xcrun simctl create "zk-$T" com.apple.CoreSimulator.SimDeviceType.iPhone-$T; done
+          xcodebuild -list -project ios/Kalkulator.xcodeproj
           xcrun simctl boot zk-13-Pro
       - name: Sestavení pro skutečný telefon
         run: |
           set -o pipefail
-          xcodebuild build $P -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO > "$V/telefon.txt" 2>&1 || { grep -E "error" "$V/telefon.txt"; exit 1; }
+          xcodebuild build $P -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO > "$V/telefon.txt" 2>&1 || { grep -A12 -E "error" "$V/telefon.txt" | head -80; exit 1; }
           grep -E "\.swift:.*warning:" "$V/telefon.txt" | sort -u || true
           A=build2/Build/Products/Release-iphoneos/Kalkulator.app; du -sh $A; ls $A $A/PlugIns; plutil -p $A/Info.plist | grep -E "Bundle(Id|Disp|Short)|Spolecna|Minimum"
       - name: Sestavení zkoušek
         run: |
-          xcodebuild build-for-testing $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build > "$V/sestaveni.txt" 2>&1 || { grep -E "error" "$V/sestaveni.txt"; exit 1; }
+          xcodebuild build-for-testing $P -destination 'platform=iOS Simulator,name=zk-13-Pro' -derivedDataPath build > "$V/sestaveni.txt" 2>&1 || { grep -A12 -E "error" "$V/sestaveni.txt" | head -80; exit 1; }
           grep -E "\.swift:.*warning:" "$V/sestaveni.txt" | sort -u || true
       - name: Zkoušky výpočtu, uložení a widgetu
         run: |
