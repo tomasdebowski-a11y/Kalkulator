@@ -49,8 +49,13 @@ final class KalkulatorUITests: XCTestCase {
         pole.element(boundBy: 0).tap()
         app.typeText("7,1")
         snimek("3-klavesnice")
+        // Stránka po otevření klávesnice odjede, proto se do druhého pole klepne, až když stojí.
+        sleep(2)
         pole.element(boundBy: 1).tap()
+        sleep(1)
         app.typeText("40")
+        XCTAssertEqual(pole.element(boundBy: 0).value as? String, "7,1", "glykémie")
+        XCTAssertEqual(pole.element(boundBy: 1).value as? String, "40", "sacharidy")
         snimek("4a-pred-zavrenim")
         zavriKlavesnici()
         snimek("4-davka")
@@ -96,14 +101,8 @@ final class KalkulatorUITests: XCTestCase {
         web.links.matching(NSPredicate(format: "label CONTAINS 'Zpět'")).firstMatch.tap()
         XCTAssertTrue(tlacitko("Zapsat bolus").waitForExistence(timeout: 30), "návrat z návodu")
 
-        XCUIDevice.shared.appearance = .dark
-        sleep(2)
-        snimek("13-tmavy")
         spust("S.theme='malba';S.accent='';applyMine();applyTheme()")
-        snimek("14-malba-tmava")
-        XCUIDevice.shared.appearance = .light
-        sleep(2)
-        snimek("15-malba")
+        snimek("13-malba")
     }
 
     private func zavriKlavesnici() {
@@ -119,8 +118,7 @@ final class KalkulatorUITests: XCTestCase {
     private func zavriSdileni() {
         let list = app.otherElements["ActivityListView"]
         XCTAssertTrue(list.waitForExistence(timeout: 10), "nabídka sdílení se otevřela")
-        let z = app.buttons.matching(NSPredicate(format: "identifier CONTAINS 'close' OR label IN {'Zavřít','Close','Zrušit','Cancel'}")).firstMatch
-        if z.exists { z.tap() } else { app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.06)).tap() }
+        app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.1)).tap() // klepnutí mimo nabídku
         for _ in 0..<10 where list.exists { sleep(1) }
         XCTAssertFalse(list.exists, "nabídka sdílení se zavřela")
         sleep(1)
