@@ -37,7 +37,7 @@ a(f'{k["produkty"]} = {{isa = PBXGroup; children = ({k["app_p"]}, {k["wid_p"]}, 
 for s, f, z, res in (('aS', 'aF', 'aZ', [b for _, b in fr.values()]), ('tS', 'tF', 'tZ', [vz[1]]), ('wS', 'wF', 'wZ', []), ('uS', 'uF', 'uZ', [])):
     a(f'{k[s]} = {{isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; }};')
     a(f'{k[f]} = {{isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; }};')
-    a(f'{k[z]} = {{isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ({", ".join(res)}, ); runOnlyForDeploymentPostprocessing = 0; }};')
+    a(f'{k[z]} = {{isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ({"".join(x + ", " for x in res)}); runOnlyForDeploymentPostprocessing = 0; }};')
 a(f'{k["app"]} = {{isa = PBXNativeTarget; buildConfigurationList = {k["cfgA"]}; buildPhases = ({k["aS"]}, {k["aF"]}, {k["aZ"]}, {k["emb"]}, ); buildRules = (); dependencies = ({k["depW"]}, ); fileSystemSynchronizedGroups = ({k["src"]}, {k["spol"]}, ); name = Kalkulator; productName = Kalkulator; productReference = {k["app_p"]}; productType = "com.apple.product-type.application"; }};')
 a(f'{k["wid"]} = {{isa = PBXNativeTarget; buildConfigurationList = {k["cfgW"]}; buildPhases = ({k["wS"]}, {k["wF"]}, {k["wZ"]}, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = ({k["wsrc"]}, {k["spol"]}, ); name = KalkulatorWidget; productName = KalkulatorWidget; productReference = {k["wid_p"]}; productType = "com.apple.product-type.app-extension"; }};')
 a(f'{k["proxyW"]} = {{isa = PBXContainerItemProxy; containerPortal = {k["projekt"]}; proxyType = 1; remoteGlobalIDString = {k["wid"]}; remoteInfo = KalkulatorWidget; }};')
