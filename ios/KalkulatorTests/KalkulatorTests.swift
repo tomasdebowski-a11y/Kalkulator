@@ -164,9 +164,9 @@ final class KalkulatorTests: XCTestCase {
         _ = try await js(vc, "S.basins='toujeo';L=[{id:'a',type:'bolus',t:Date.now()-36e5,u:4.5,carbs:45,bg:6},{id:'b',type:'bolus',t:Date.now()-4*36e5,u:6,carbs:60},{id:'c',type:'basal',t:Date.now()-14*36e5,u:20}];save('bc_s',S);saveL();")
         await pockej("podklad pro widget") { vc.snimek?.bazal?.u == 20 }
         let s = try XCTUnwrap(vc.snimek)
-        for h in stride(from: 0.0, through: 5.0, by: 0.37) {
-            let web = try await js(vc, "return bolusIOB(t)", ["t": s.od + h * 3_600_000]) as? Double ?? -1
-            XCTAssertEqual(s.aktivni(Date(timeIntervalSince1970: s.od / 1000 + h * 3600)), web, accuracy: 0.01, "za \(h) h")
+        for min in stride(from: 0.0, through: 300, by: 7) {
+            let web = try await js(vc, "return bolusIOB(t)", ["t": s.od + min * 60_000]) as? Double ?? -1
+            XCTAssertEqual(s.aktivni(Date(timeIntervalSince1970: s.od / 1000 + min * 60 + 20)), web, accuracy: 0.0001, "za \(min) min")
         }
         XCTAssertEqual(try XCTUnwrap(s.konec), s.od + 4 * 3_600_000, accuracy: 5000)
         // zápis a čtení souboru, který si widget bere

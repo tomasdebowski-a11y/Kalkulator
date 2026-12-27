@@ -1,7 +1,7 @@
 import Foundation
 
 /// Podklad pro widget. Čísla spočítá sám kalkulátor, widget je jen ukazuje.
-/// Průběh aktivního bolusu je předpočítaný dopředu po 5 minutách, proto widget nepotřebuje otevřenou aplikaci.
+/// Průběh aktivního bolusu je předpočítaný dopředu po minutách, proto widget nepotřebuje otevřenou aplikaci.
 struct Snimek: Codable, Equatable {
     struct Davka: Codable, Equatable { var t: Double; var u: Double }
     /// Verze zápisu. Když ji widget nezná, raději neukáže nic.
@@ -22,16 +22,14 @@ struct Snimek: Codable, Equatable {
 
     static let klic = "widget.json"
 
-    /// Aktivní bolus v daném čase. Mezi pětiminutovými body se dopočítá, po konci je nula.
+    /// Aktivní bolus v dané minutě, přesně jak ho spočítal kalkulátor. Po konci je nula.
     func aktivni(_ cas: Date) -> Double { hodnota(iob, cas) }
     func podil(_ cas: Date) -> Double { min(1, max(0, hodnota(podily, cas))) }
 
     private func hodnota(_ p: [Double], _ cas: Date) -> Double {
         let x = (cas.timeIntervalSince1970 * 1000 - od) / krok
         guard x >= 0 else { return p.first ?? 0 }
-        guard x < Double(p.count - 1) else { return 0 }
-        let i = Int(x)
-        return p[i] + (p[i + 1] - p[i]) * (x - Double(i))
+        return x < Double(p.count) ? p[Int(x)] : 0
     }
 
     func pusobi(_ cas: Date) -> Bool { aktivni(cas) >= 0.05 }

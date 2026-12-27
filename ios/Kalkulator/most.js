@@ -54,7 +54,7 @@
     clearTimeout(wT);
     try {
       if (WATCH) return;            // při sledování někoho z rodiny jsou na obrazovce cizí data
-      const ted = Date.now(), krok = 3e5, h = 36e5;
+      const ted = Date.now(), krok = 6e4, h = 36e5;
       const posl = t => L.filter(d => d.type === t && d.t <= ted).reduce((a, d) => !a || d.t > a.t ? d : a, null);
       const bol = L.filter(d => d.type === 'bolus' && d.t <= ted && ted - d.t < MB.td * h);
       const pusobi = bol.length && bolusIOB(ted) >= .05;
