@@ -14,6 +14,9 @@ final class KalkulatorUITests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(filePath: cil).appending(path: "\(z)-\(n).png"))
     }
 
+    /// Je vidět kalkulátor (nic ho nepřekrývá)?
+    private var vidno: Bool { web.exists && web.isHittable }
+
     private func tlacitko(_ text: String) -> XCUIElement {
         web.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
@@ -70,7 +73,7 @@ final class KalkulatorUITests: XCTestCase {
         sleep(1)
         snimek("7-statistiky")
         tlacitko("Export CSV").tap()
-        sleep(4)
+        sleep(12)
         snimek("8-sdileni")
         zavriSdileni()
 
@@ -124,9 +127,12 @@ final class KalkulatorUITests: XCTestCase {
     }
 
     private func zavriNahled() {
-        let z = app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Hotovo','Done','Zavřít','Close'}")).firstMatch
-        XCTAssertTrue(z.waitForExistence(timeout: 10), "náhled PDF se otevřel a jde zavřít")
-        if z.exists { z.tap() }
-        sleep(2)
+        XCTAssertFalse(vidno, "náhled PDF je otevřený")
+        // Křížek vlevo nahoře.
+        app.coordinate(withNormalizedOffset: .init(dx: 0.12, dy: 0.082)).tap()
+        for _ in 0..<10 where !vidno { sleep(1) }
+        if !vidno { print("TLACITKA", app.buttons.allElementsBoundByIndex.map { "\($0.identifier)|\($0.label)" }) }
+        XCTAssertTrue(vidno, "náhled PDF jde zavřít")
+        sleep(1)
     }
 }

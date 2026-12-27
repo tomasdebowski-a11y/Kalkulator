@@ -18,7 +18,7 @@ spust(async({b,url})=>{let ok=0,ch=0;const t=(n,p,x='')=>{p?ok++:ch++;console.lo
   t('telefon má totéž co stránka',await p.evaluate(D=>Object.keys(D).every(k=>localStorage.getItem(k)===D[k])&&localStorage.length-1===Object.keys(D).length,F.data));
   // widget
   const W=await p.evaluate(()=>{const z=__p.filter(z=>z.co==='widget').pop();const s=JSON.parse(z.snimek);return{s,iob:bolusIOB(s.od),za2:bolusIOB(s.od+2*36e5),vkruhu:document.querySelector('.iobTop .ring .v b').textContent,konecT:(s.konec-s.od)/36e5}});
-  t('widget: aktivní bolus jako v aplikaci',Math.abs(W.s.iob[0]-W.iob)<1e-3&&Math.abs(W.s.iob[24]-W.za2)<1e-3,JSON.stringify([W.s.iob[0],W.iob]));
+  t('widget: aktivní bolus jako v aplikaci',Math.abs(W.s.iob[0]-W.iob)<1e-3&&Math.abs(W.s.iob[120]-W.za2)<1e-3,JSON.stringify([W.s.iob[0],W.iob]));
   t('widget: číslo v kolečku sedí',String(+W.s.iob[0].toFixed(1)).replace('.',',')===W.vkruhu,W.vkruhu);
   t('widget: konec za 4 hodiny',Math.abs(W.konecT-4)<.01,W.konecT);
   t('widget: průběh končí nulou',W.s.iob[W.s.iob.length-1]===0&&W.s.podily.length===W.s.iob.length);
