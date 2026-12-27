@@ -190,6 +190,11 @@ extension KalkulatorVC: WKNavigationDelegate {
         return .cancel
     }
 
+    func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) {
+        // Nově otevřená stránka si o nezhasínání displeje řekne znovu, když běží odpočet.
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
         poNacteni?()
         #if DEBUG
